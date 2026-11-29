@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find musicians at your level, near you.</h1>
+  <p>Build a profile that shows what you play and how well, then post or browse to find people for a jam, a covers band or something serious.</p>
+  <p>
+    <a class="button" href="{{ url_for('register') }}">Create a profile</a>
+    <a class="button secondary" href="{{ url_for('login') }}">Log in</a>
+  </p>
+</section>
+{% endblock %}

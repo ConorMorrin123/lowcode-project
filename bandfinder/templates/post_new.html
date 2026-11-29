@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}New post{% endblock %}
+{% block content %}
+<h1>New post</h1>
+<form method="post" action="{{ url_for('post_create') }}" class="card form">
+  <label>Title
+    <input name="title" maxlength="200" required value="{{ form.get('title', '') }}" placeholder="e.g. Drummer wanted for indie band">
+  </label>
+  <label>Description
+    <textarea name="description" rows="6" required>{{ form.get('description', '') }}</textarea>
+  </label>
+  <label>County
+    <select name="county_id" required>
+      <option value="">Choose a county</option>
+      {% for county in counties %}
+        <option value="{{ county.id }}" {% if form.get('county_id') == county.id|string %}selected{% endif %}>{{ county.county_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Commitment
+    <select name="commitment" required>
+      {% for c in commitments %}
+        <option value="{{ c }}" {% if form.get('commitment') == c %}selected{% endif %}>{{ c|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Publish post</button>
+</form>
+{% endblock %}

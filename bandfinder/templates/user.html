@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.username }}{% endblock %}
+{% block content %}
+<section class="card profile">
+  {% if profile.photo %}
+    <img class="avatar large" src="{{ url_for('static', filename='uploads/' ~ profile.photo) }}" alt="Photo of {{ profile.username }}">
+  {% else %}
+    <div class="avatar large placeholder" aria-hidden="true">{{ profile.username[0]|upper }}</div>
+  {% endif %}
+  <div>
+    <h1>{{ profile.username }}</h1>
+    <p class="meta">
+      {{ profile.county_name or 'County not set' }}
+      {% if profile.genre_name %} · {{ profile.genre_name }}{% endif %}
+      {% if profile.age_range %} · {{ profile.age_range }}{% endif %}
+      {% if profile.commitment %} · <span class="tag">{{ profile.commitment }}</span>{% endif %}
+    </p>
+    {% if profile.years_playing is not none %}
+      <p>Playing for {{ profile.years_playing }} year{{ '' if profile.years_playing == 1 else 's' }}.</p>
+    {% endif %}
+    {% if profile.influences %}<p><strong>Influences:</strong> {{ profile.influences }}</p>{% endif %}
+    {% if profile.bio %}<p class="bio">{{ profile.bio }}</p>{% endif %}
+    <p>Contact: <a href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
+    {% if g.user['id'] == profile.id %}
+      <p><a class="button" href="{{ url_for('profile_edit') }}">Edit profile</a></p>
+    {% endif %}
+  </div>
+</section>
+
+<h2>Instruments</h2>
+{% if instruments %}
+  <ul class="instruments">
+    {% for i in instruments %}
+      <li><strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.instrument_skill_level }}</span></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No instruments listed yet.</p>
+{% endif %}
+
+<h2>Posts</h2>
+{% if posts %}
+  <ul class="list">
+    {% for p in posts %}
+      <li class="card">
+        <a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a>
+        <p class="meta">{{ p.county_name }} · <span class="tag">{{ p.commitment }}</span> · {{ p.created_at[:16] }} UTC</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No posts yet.</p>
+{% endif %}
+{% endblock %}

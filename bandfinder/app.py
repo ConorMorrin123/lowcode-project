@@ -26,6 +26,8 @@ COMMITMENTS = ["casual", "serious"]
 SKILL_LEVELS = ["beginner", "intermediate", "advanced", "professional"]
 PHOTO_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 MIN_PASSWORD_LENGTH = 8
+MIN_USERNAME_LENGTH = 3
+MAX_USERNAME_LENGTH = 30
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
@@ -54,6 +56,7 @@ def close_db(error):
 
 FRIENDLY_ERRORS = [
     ("user.username", "That username is already taken."),
+    ("username must be 3-30 characters", "Usernames must be 3-30 characters."),
     ("user.email", "An account with that email address already exists."),
     ("user_instrument.user_id, user_instrument.instrument_name", "You have already listed that instrument."),
     ("FOREIGN KEY", "Please choose an option from the list."),
@@ -158,8 +161,8 @@ def register():
     error = None
     if not username or not email or not password:
         error = "Please fill in a username, email and password."
-    elif len(username) > 200:
-        error = "Usernames can be at most 200 characters."
+    elif len(username) < MIN_USERNAME_LENGTH or len(username) > MAX_USERNAME_LENGTH:
+        error = f"Usernames must be {MIN_USERNAME_LENGTH}-{MAX_USERNAME_LENGTH} characters."
     elif len(password) < MIN_PASSWORD_LENGTH:
         error = f"Passwords must be at least {MIN_PASSWORD_LENGTH} characters."
 

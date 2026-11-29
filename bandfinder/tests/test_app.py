@@ -83,6 +83,16 @@ class LoginTests(AppTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn(b"email address already exists", response.data)
 
+    def test_too_short_username_stays_on_form(self):
+        response = self.register("ab")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Usernames must be 3-30 characters", response.data)
+
+    def test_too_long_username_stays_on_form(self):
+        response = self.register("a" * 31)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Usernames must be 3-30 characters", response.data)
+
     def test_short_password_rejected(self):
         response = self.register(password="short")
         self.assertEqual(response.status_code, 400)

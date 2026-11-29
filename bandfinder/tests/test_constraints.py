@@ -79,12 +79,25 @@ class UserTests(DatabaseTestCase):
         self.assertRejected("INSERT INTO user (username, email, password_hash) VALUES (?, ?, ?)",
                             ("   ", "a@example.com", "hash"))
 
-    def test_username_over_200_characters_rejected(self):
+    def test_username_over_30_characters_rejected(self):
         with self.assertRaises(sqlite3.IntegrityError):
-            self.add_user("a" * 201)
+            self.add_user("a" * 31)
 
-    def test_username_of_200_characters_allowed(self):
-        self.add_user("a" * 200)
+    def test_username_under_3_characters_rejected(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.add_user("ab")
+
+    def test_usernames_of_3_and_30_characters_allowed(self):
+        self.add_user("abc")
+        self.add_user("a" * 30)
+
+    def test_changing_username_to_too_short_rejected(self):
+        user_id = self.add_user("ana")
+        self.assertRejected("UPDATE user SET username = ? WHERE id = ?", ("x", user_id))
+
+    def test_changing_username_to_too_long_rejected(self):
+        user_id = self.add_user("ana")
+        self.assertRejected("UPDATE user SET username = ? WHERE id = ?", ("x" * 31, user_id))
 
     def test_missing_email_rejected(self):
         self.assertRejected("INSERT INTO user (username, email, password_hash) VALUES (?, ?, ?)",

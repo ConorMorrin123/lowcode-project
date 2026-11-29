@@ -24,7 +24,7 @@ The tables are created by the migration files in `schema/`. This file is the sou
 
 | Rule | Where |
 |---|---|
-| Username: required, unique (ignoring upper/lower case), 1–200 characters | `user.username` |
+| Username: required, unique (ignoring upper/lower case), 3–30 characters | `user.username` (length held by two triggers added in `003_username_length.sql`) |
 | Email: required, unique (ignoring case), must contain `@` | `user.email` |
 | Age range is one of `under 18`, `18-25`, `26-35`, `36-45`, `46+` | `user.age_range` |
 | Years playing is a whole number, 0 or more | `user.years_playing` |

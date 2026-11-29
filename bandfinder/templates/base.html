@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Band Finder{% endblock %} · Band Finder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">Band Finder</a>
+    <nav>
+      {% if g.user %}
+        <a href="{{ url_for('posts_list') }}">Posts</a>
+        <a href="{{ url_for('musicians') }}">Musicians</a>
+        <a href="{{ url_for('post_new') }}">New post</a>
+        <a href="{{ url_for('user_profile', user_id=g.user['id']) }}">{{ g.user['username'] }}</a>
+        <form class="inline" method="post" action="{{ url_for('logout') }}">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a href="{{ url_for('register') }}">Sign up</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="flash">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

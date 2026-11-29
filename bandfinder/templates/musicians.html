@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Musicians{% endblock %}
+{% block content %}
+<h1>Musicians</h1>
+<form method="get" class="card filters">
+  <label>Instrument
+    <input name="instrument" value="{{ filters.instrument or '' }}" placeholder="e.g. guitar">
+  </label>
+  <label>Skill level
+    <select name="skill">
+      <option value="">Any</option>
+      {% for level in skill_levels %}
+        <option value="{{ level }}" {% if filters.skill == level %}selected{% endif %}>{{ level|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Genre
+    <select name="genre">
+      <option value="">Any</option>
+      {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if filters.genre == genre.id %}selected{% endif %}>{{ genre.genre_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>County
+    <select name="county">
+      <option value="">Any</option>
+      {% for county in counties %}
+        <option value="{{ county.id }}" {% if filters.county == county.id %}selected{% endif %}>{{ county.county_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Age range
+    <select name="age_range">
+      <option value="">Any</option>
+      {% for age in age_ranges %}
+        <option value="{{ age }}" {% if filters.age_range == age %}selected{% endif %}>{{ age }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Commitment
+    <select name="commitment">
+      <option value="">Any</option>
+      {% for c in commitments %}
+        <option value="{{ c }}" {% if filters.commitment == c %}selected{% endif %}>{{ c|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('musicians') }}">Clear</a>
+  </div>
+</form>
+
+{% if musicians %}
+  <ul class="list">
+    {% for m in musicians %}
+      <li class="card musician">
+        {% if m.photo %}
+          <img class="avatar" src="{{ url_for('static', filename='uploads/' ~ m.photo) }}" alt="">
+        {% else %}
+          <div class="avatar placeholder" aria-hidden="true">{{ m.username[0]|upper }}</div>
+        {% endif %}
+        <div>
+          <h2><a href="{{ url_for('user_profile', user_id=m.id) }}">{{ m.username }}</a></h2>
+          <p class="meta">
+            {{ m.county_name or 'County not set' }}
+            {% if m.genre_name %} · {{ m.genre_name }}{% endif %}
+            {% if m.age_range %} · {{ m.age_range }}{% endif %}
+            {% if m.commitment %} · <span class="tag">{{ m.commitment }}</span>{% endif %}
+          </p>
+          <p>{{ m.instruments or 'No instruments listed yet.' }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No musicians match those filters.</p>
+{% endif %}
+{% endblock %}

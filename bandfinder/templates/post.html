@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<article class="card">
+  <h1>{{ post.title }}</h1>
+  <p class="meta">
+    by <a href="{{ url_for('user_profile', user_id=post.user_id) }}">{{ post.username }}</a>
+    · {{ post.county_name }} · <span class="tag">{{ post.commitment }}</span>
+    · {{ post.created_at[:16] }} UTC
+  </p>
+  <p class="bio">{{ post.description }}</p>
+  {% if g.user['id'] == post.user_id %}
+    <form method="post" action="{{ url_for('post_delete', post_id=post.id) }}">
+      <button type="submit" class="danger">Delete post</button>
+    </form>
+  {% endif %}
+</article>
+
+<h2>Comments</h2>
+{% if comments %}
+  <ul class="list">
+    {% for c in comments %}
+      <li class="card comment">
+        <p class="meta"><a href="{{ url_for('user_profile', user_id=c.user_id) }}">{{ c.username }}</a> · {{ c.created_at[:16] }} UTC</p>
+        <p class="bio">{{ c.body }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No comments yet.</p>
+{% endif %}
+
+<form method="post" action="{{ url_for('comment_add', post_id=post.id) }}" class="card form">
+  <label>Add a comment
+    <textarea name="body" rows="3" required>{{ body }}</textarea>
+  </label>
+  <button type="submit">Comment</button>
+</form>
+{% endblock %}

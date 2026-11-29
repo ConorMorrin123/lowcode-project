@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bandfinder-demo",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:SECRET_KEY = [guid]::NewGuid().ToString(); $env:DATABASE_PATH = 'C:/Users/morrinc/AppData/Local/Temp/claude/17418a3a20aa8589/1da3a1f9-327d-4704-9d94-188667ab5d90/scratchpad/demo.db'; .venv\\Scripts\\python.exe -m flask --app bandfinder/app.py run --port 5055"
+      ],
+      "port": 5055
+    }
+  ]
+}

@@ -26,5 +26,10 @@ Each "yes" below was checked by actually trying it against a temporary database,
 6. I dont want to remove this yet while I am still developing the site. This could be something I come back to at the end.
 
 ## What the reviewer got wrong
-(reviewers hallucinate too. Did it invent a problem, or miss an obvious one?)
+## me
+- From my review I did not notice anything wromg with the code.
+
+## Gemini Review
+- TO DO
+
 

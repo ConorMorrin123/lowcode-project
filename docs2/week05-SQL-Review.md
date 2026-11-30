@@ -1,0 +1,8 @@
+- Every table in my data model is there, and there are no extra tables I did not ask for. = TRUE
+- Each table has id INTEGER PRIMARY KEY . = TRUE
+- Every required field says NOT NULL .= TRUE
+-  Things that must never repeat (email, code, tag) say UNIQUE = TRUE
+- Fields with a fixed list of values, or limits, have a CHECK (...) . = TRUE
+- Every link field says REFERENCES parent(id) . = TRUE
+- Each ON DELETE matches my rule. = TRUE, All CASCADE rules are as expect from my data-model spec.
+- It is SQLite: no AUTO_INCREMENT , no INT(11) , no `backticks` , no SERIAL . = TRUE, all SQL is formated for SQLite.

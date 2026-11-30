@@ -39,7 +39,6 @@ The four "linking" tables (user_instrument, user_genre, post_instrument, post_ge
 | county_id | INTEGER | yes | NOT NULL, FOREIGN KEY to county(id) | 10 |
 | age_range | TEXT | yes | NOT NULL, CHECK one of `18-25`, `26-35`, `36-45`, `46+` (18+ only) | 18-25 |
 | years_playing | INTEGER | no | CHECK 0 to 80 | 6 |
-| commitment | TEXT | no | CHECK one of `casual`, `serious` | serious |
 | bio | TEXT | no | CHECK up to 1,000 characters | I've played in two covers bands… |
 | photo | TEXT | no | the file name of the profile picture | 3f9a1c.png |
 | influences | TEXT | no | CHECK 1-500 characters | Radiohead, The Cure |
@@ -197,7 +196,6 @@ erDiagram
         int county_id FK
         text age_range "18-25 | 26-35 | 36-45 | 46+"
         int years_playing "0-80, optional"
-        text commitment "casual | serious, optional"
         text bio "up to 1000, optional"
         text photo "optional"
         text influences "optional"
@@ -261,4 +259,4 @@ Fill this in as you go. It is great material for the "design decisions" section 
 
 | Date | What I changed | Why (what testing showed me) |
 |---|---|---|
-| [DATE] | [CHANGE] | [REASON] |
+| 2026-11-30 | Removed the `commitment` field from the **user** table (`schema2/002_remove_user_commitment.sql`). Posts still have their own `commitment` field. | I dont think this information is necessary. People can give false hope to other users about their commitment. Everyone would enter that they are serious rather than casual. |

@@ -4,7 +4,7 @@ This file tells any AI coding agent (Cursor, GitHub Copilot, Gemini CLI, Claude 
 
 ## About this project (the student fills this in)
 
-- **What the app does, in one or two sentences:** I struggle to find bandmates to play with. I find current online webpages like Boards.ie and BandMix are outdated. I was to create a webpage where a user can create a profile with information about what they play, their playing level and what their location is. I want the user to be able to post on a forum to help them find similar players. I also want many different filter options to narrow down their search and find simialr players with location, expirenece, genre etc.
+- **What the app does, in one or two sentences:** I struggle to find bandmates to play with. I find current online webpages like Boards.ie and BandMix are outdated. I want to create a webpage where a user can create a profile with information about what they play, their playing level and what their location is etc. I want the user to be able to post on a forum to help them find similar players. I also want many different filter options to narrow down their search and find simialr players with location, expirenece, genre etc.
 
 - **The main things (entities) the app stores:** [FOR EXAMPLE: user, instrument, county, playing_level, posts, comments]
 
@@ -23,7 +23,10 @@ This file tells any AI coding agent (Cursor, GitHub Copilot, Gemini CLI, Claude 
 | Decision | What I chose | Why |
 |---|---|---|
 | Deleting a [PARENT] that still has [CHILDREN] | [RESTRICT / CASCADE / SET NULL] | [YOUR REASON IN PLAIN ENGLISH] |
-| [ANOTHER DECISION] | [WHAT YOU CHOSE] | [WHY] |
+| Deleting a User that still has Posts and Comments | SET NULL | If posts and commetns were deleted it would upset the other users who have interacted with their post/comments. Replys in a thread for 'Drummers Wanted' would make no sense. |
+| Deleting a User that has Instruments and Genres picks | CASCADE | If they were kept, other users searchs with their instruments and genres would count non-existant user posts. It would cause misinformation and confusion. |
+| Deleted Posts that still have the instruments adn genre tags active | CASCADE | These tags are only for that specific posts. If the tags were not deleted, some users searches would lead to nowhere. |
+| Admin deletes a county | RESTRICT | If an admin deleted a county, it would cause all of those countys users posts to be deleted. They would not be happy about that.  |
 
 ## Technology
 

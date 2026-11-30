@@ -83,3 +83,9 @@ Findings
 6	app.py:?	"SQL injection vulnerability in query parameters"	no — queries use parameterized tuples correctly	none
 
 		
+
+## Prompt 8 — Create a detailed prompts tracker
+
+**Prompt:** "can you create another prompts tracker .md file. I want this one to be a more detailed file. Include the exact prompt and the exact answer in this file. Track it from the beginning of this new band finder project. Name the file DETAILED-bandfinder-prompt-tracker.md"
+
+**Answer summary:** The assistant created `docs2/DETAILED-bandfinder-prompt-tracker.md` with the exact prompt and exact answer for Prompts 1–8, including the delete-rule questions from Prompt 1. It will log every new prompt in both trackers from now on.

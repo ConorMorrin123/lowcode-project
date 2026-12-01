@@ -247,3 +247,219 @@ Findings
 **Prompt:** "Yes, add them"
 
 **Answer summary:** The assistant added `schema2/003_seed_counties_instruments_genres.sql`, which fills in the 32 counties, 20 starting instruments and 17 starting genres, and applied it to `bandfinder2.db` (32 / 20 / 17 rows). The instrument and genre lists were the assistant's choice, for the user to change.
+
+## Prompt 35 — Write test INSERT statements
+
+**Prompt:** "Using schema2/001_initial.sql, write SQLite INSERT statements for me: first one good row in each parent table, then (A) a row that repeats a UNIQUE value, (B) a row that breaks a CHECK rule, (C) a child row whose foreign key points at id 999, which does not exist. Do NOT run them and do NOT tell me whether they will succeed."
+
+**Answer summary:** The assistant wrote, without running them, one good INSERT each for county, instrument, genre, user and post, then (A) a repeated username, (B) a user with age range 'under 18', and (C) a comment pointing at post 999. It did not say whether any would succeed.
+
+(The prompt asking for the Git Bash commands to run the test INSERTs was not tracked, because the user asked for it not to be.)
+
+## Prompt 36 — Rules test predictions file
+
+**Prompt:** "[Screenshot of a 'Your predictions' table: Test / What I tried / I predict / What happened / Surprised? Why?, rows A Duplicate, B Breaks a CHECK, C Points at id 999] Track these tests. Do it in a format like this table. Stoe in a Rules test file in docs2/ For A I predict it should work, all values match. For B I predict it should fail, because my application shouldnt allow for under 18 value. For C It will work"
+
+**Answer summary:** The assistant created `docs2/rules-test.md` with the predictions table: what was tried for A, B and C (the exact INSERTs) and the user's predictions in their words (A accept, B reject, C accept). It left "What happened" and "Surprised? Why?" empty for the user to fill in after running each test. It didn't run the tests or comment on the predictions.
+
+## Prompt 37 — Result of test A
+
+**Prompt:** "'A' worked, it was inserted. Suprised? No, it was not a duplicate value."
+
+**Answer summary:** The assistant recorded the result in `docs2/rules-test.md`. It checked `test.db` (read only) and found that only test A's row was there: the good `drummer_dave` row had never been inserted. So test A wasn't actually a duplicate in this run, and the user's "not a duplicate" was right for what happened. The assistant added a note suggesting test A be run again (A2) to really test the UNIQUE rule, without saying what would happen.
+
+## Prompt 38 — Result of test B
+
+**Prompt:** "'B' failed. Suprised? No because 'under 18' is not a age_range value option"
+
+**Answer summary:** The assistant recorded test B in `docs2/rules-test.md`: rejected by the CHECK rule, as predicted, with the user's reason. Test C is still to be run.
+
+## Prompt 39 — Result of test C
+
+**Prompt:** "'C' didnt work. Suprised? Yes but now I understand that it was looking for a user who did not exist."
+
+**Answer summary:** The assistant recorded test C in `docs2/rules-test.md` (rejected by the FOREIGN KEY rule) with the user's words. It added a note correcting the reason: user 1 does exist (`drummer_dave` from test A); the missing record was post 999. It pointed out that this rejection is the rule doing its job, and that only the A2 re-run is left.
+
+(The prompt asking to change "user" to "post" in test C's answer was not tracked, because the user asked for it not to be.)
+
+## Prompt 40 — Remove the test copy
+
+**Prompt:** "Can you now remove the test copy I am finished testing."
+
+**Answer summary:** The assistant deleted `test.db`. `bandfinder2.db` (the real Band Finder database) and `app.db` are untouched. It noted that the A2 re-run in `docs2/rules-test.md` was never done.
+
+## Prompt 41 — Connect the app to the new database
+
+**Prompt:** "Continue to store the prompts in both files. [Pasted: Read AGENTS.md, docs2/data-model.md and schema2/001_initial.sql. Look at how my app currently stores its data: [NAME THE FILE…]. Make my app store its data in SQLite: 1. db.py with get_connection() (DATABASE_PATH, default app.db, sqlite3.Row, PRAGMA foreign_keys = ON). 2. create/read/list/update/delete functions for [MY MAIN ENTITIES] with ? placeholders. 3. Not found → None → 404. 4. IntegrityError → friendly message on the form. 5. Remove Python lists/dicts holding app data. 6. Don't create or change tables. 7. Don't rewrite other files/features or add libraries. Then list every changed file and any decisions.]"
+
+**Answer summary:** The placeholders weren't filled in, so the assistant asked two questions. The user chose to update the existing `bandfinder/` app, and to default to `bandfinder2.db` instead of `app.db` (the album club database). The app already used SQLite with no Python lists, but with the old design. The assistant rewrote `bandfinder/db.py` (get_connection() + CRUD functions for users, instrument/genre picks, posts with tags, comments and the fixed lists), changed `app.py` to use only db.py, and updated the templates for the new design: instruments and genres from lists, several genres, sign-up needing a county, age range, instrument and genre, post tags and filters, "(admin)", "deleted user" and "(edited)". It rewrote the tests for schema2 (97 pass) and updated the README. No tables were changed and no libraries were added.
+
+(The prompt asking for the Git Bash commands to run the app was not tracked, because the user asked for it not to be.)
+
+## Prompt 42 — "No module named 'flask'" error
+
+**Prompt:** "[Pasted Git Bash output: `python3 app.py` → ModuleNotFoundError: No module named 'flask']"
+
+**Answer summary:** The assistant explained that `python3` started the Windows Store Python, which doesn't have Flask, instead of the project's `.venv` Python, which has Flask 3.1.3. The fix is to activate the virtual environment and use `python` (or run `../.venv/Scripts/python.exe app.py` directly). It gave the commands, including setting SECRET_KEY.
+
+## Prompt 43 — No spaces in usernames; delete the John Doe account
+
+**Prompt:** "Continue to track prompts and answers in both documents. I think I would like to change how usernames are created and stored. Right now I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. Delete my John doe account entry that I added to the database, so it does not effect this."
+
+**Answer summary:** The John Doe account had a post. The assistant asked what to do with it, and the user chose to delete the post too. It deleted the post, the account (its instrument and genre picks went with it) and the profile photo file. It added `schema2/004_username_no_spaces.sql`: two triggers that block spaces, tabs and line breaks in usernames, plus a guard that stops the migration if an existing username has a space. It applied 004 to `bandfinder2.db`. It added a matching check and message in `app.py`, a hint and pattern on the sign-up form, and 5 new tests (102 pass), and updated `docs2/data-model.md` (fields, ERD and a "What I changed after testing" row).
+
+## Prompt 44 — Track the username change
+
+**Prompt:** "Track this change in the "Changes I made" section"
+
+**Answer summary:** The assistant searched the project. The only matching section is "What I changed after testing" in `docs2/data-model.md`, and the no-spaces username change was already recorded there (dated 2026-12-01, with the user's reason). Nothing needed adding. It pointed out that the course prompt (`prompts/05-what-did-you-decide.md`) also suggests adding changes to the "Decisions I have made" table in `AGENTS.md`, and offered to do that.
+
+## Prompt 45 — Add the changes to AGENTS.md
+
+**Prompt:** "Yes, add them"
+
+**Answer summary:** The assistant added two rows to the "Decisions I have made" table in `AGENTS.md`: commitment removed from the user profile (migration 002) and no spaces in usernames (migration 004), each with the user's own reason, copied from `docs2/data-model.md`.
+
+## Prompt 46 — Health check answers
+
+**Prompt:** "I have ran the health check on my db and code. It has cautioned some rows that could need updating or not. Let me explain each of the cautioned rows. Please enter my response for these in the docs2/data-model.md file. [Pasted health-check warnings for comment, county, genre, instrument, login_attempt, post, post_genre, post_instrument, report, each followed by the user's answer]"
+
+**Answer summary:** The assistant noticed that the pasted output came from the wrong database: it lists `login_attempt` and `report` tables, `county.name`, `comment.removed_by_admin` and `post.expires_at`, which only exist in `bandfinder/app.db` from the deleted first project. It re-ran `tools/check_db.py` on `bandfinder2.db` and added a "Health check review" section to `docs2/data-model.md`, with the user's answers for every warning that applies to the real database (comment, county, genre, instrument, post, post_genre, post_instrument, plus user_genre/user_instrument pointing to the delete rules table). It left out the `login_attempt` and `report` answers, because those tables aren't in Band Finder.
+
+## Prompt 47 — Remove commitment from posts too
+
+**Prompt:** "I asked before to remove the commitment field. It got changed in the profile section but when you are creating a post it is still there, Could you remove it here also."
+
+**Answer summary:** The assistant explained that migration 002 only removed commitment from the user table, as the data model said "posts still have their own commitment". It added `schema2/005_remove_post_commitment.sql` (`ALTER TABLE post DROP COLUMN commitment`) and applied it to `bandfinder2.db`, which had no posts. It removed commitment from `db.py` (create/list/update post), `app.py` (form field, filter, error message), and the new post form, posts filter, post page, posts list and profile post list. It updated the tests (102 pass), removed post.commitment from `docs2/data-model.md` (fields and ERD), added a change-log row, and updated the commitment row in `AGENTS.md`.
+
+## Prompt 48 — Constraint tests
+
+**Prompt:** "[Pasted: Read AGENTS.md, docs2/data-model.md, schema2/ and db.py. Write tests in tests/test_constraints.py (unittest, also runs with pytest), each on a fresh temporary database built from the schema files, never app.db: a duplicate UNIQUE value, a broken CHECK rule, a missing NOT NULL value, a foreign key to a missing [PARENT] using db.get_connection(), my delete rule [RESTRICT / CASCADE / SET NULL], save-close-reopen, and a missing id returning None. Don't change the app, db.py or schema. Give the command to run the tests on [Windows / Mac] and list my decisions.]"
+
+**Answer summary:** The assistant found that `bandfinder/tests/test_constraints.py` already had every requested test (written in Prompt 41, updated since), built on fresh temporary databases from `schema2/`. It ran them (67 pass), mapped each request to its test name, covered every delete rule because the placeholders weren't filled in, and gave the Windows commands for PowerShell and Git Bash. It noted that pytest isn't installed in `.venv`, so the pytest part wasn't checked. No files were changed.
+
+## Prompt 49 — Running `python -m unittest -v`
+
+**Prompt:** "I want to run python -m unittest -v. How do I run for my band finder webpage."
+
+**Answer summary:** The assistant tested it. From `bandfinder/`, plain `python -m unittest -v` finds 0 tests, because `tests/` isn't a package. From `bandfinder/tests/` it runs all 102 tests OK. It gave the Git Bash and PowerShell commands (cd into `bandfinder/tests`, activate `.venv`, run), and the alternative `python -m unittest discover tests -v` from `bandfinder/`. No files were changed.
+
+## Prompt 50 — Review of every decision the AI made
+
+**Prompt:** "[Pasted: Do not change any files. Look back over everything you have done in this conversation and in this project today. List every decision you made that I did not explicitly specify… Give me a table with these columns: Decision | What you chose | What else you could have chosen | Why you chose it | Risk if it is wrong. Then tell me which ONE of these decisions you think I should check first, and why.]"
+
+**Answer summary:** The assistant changed no files, including the trackers, as asked. It listed about 40 of its own decisions in a table (below, added in Prompt 51). It recommended checking `AGENTS.md` first: it still points AI tools to the album club's `docs/data-model.md`, `schema/` and `app.db`, not Band Finder's `docs2/data-model.md`, `schema2/` and `bandfinder2.db`.
+
+## Prompt 51 — Put the decisions table in this tracker
+
+**Prompt:** "Put this table into docs2/bandfinder-prompts-tracker.md. If I have already mentioned a reason for these changes before, add that reason for the change, if not leave blank and let me answer."
+
+**Answer summary:** The assistant added the table below with an extra column, **"My reason"**. Where the user had already given a reason (in the interview, in `docs2/data-model.md` or in `AGENTS.md`), it is copied in their words with its source. The other rows are left blank for the user to answer.
+
+### Decisions the AI made that I did not specify
+
+#### Database and schema
+
+| Decision | What the AI chose | What else it could have chosen | Why the AI chose it | Risk if it is wrong | My reason |
+|---|---|---|---|---|---|
+| Table names | `user`, `user_instrument`, `user_genre`, `post_instrument`, `post_genre` | `users`, `musician_instrument`, `post_tag`… | Short, and each linking table is named after the two tables it joins | Low: cosmetic, but every query and test uses these names | These table names are fine and understandable for any user to read. |
+
+| Admin switch type | `is_admin INTEGER` 0/1, default 0 | TEXT 'yes'/'no', or a separate admin table | SQLite has no true/false type; 0/1 is the usual way | Low | This is SQL formatting, it is needed. |
+
+| "Upper/lower case count as the same" | `COLLATE NOCASE` on username, email, instrument and genre names | Store everything lower-case, or a trigger | Built into SQLite, simplest | It only folds A–Z; accented letters (É/é) still count as different | "Having same names with lower/upper case could allow for potential fraud impersinator accounts." (docs2/data-model.md) |
+
+| Post title rule | Only length 1–200 checked | Also "not blank", like description and comment | Followed the data model wording exactly | A title of only spaces passes the database (the app strips spaces first) | I agree 200 is a fine number for title length, any longer could clog up screen sapce and un interest the user. |
+
+| Email rule | Only NOT NULL + UNIQUE | A CHECK that it contains `@` | The data model listed no format rule | Rubbish emails like `abc` can be stored if someone bypasses the form | This is basic email formatting. Should follow. |
+
+| Date format | TEXT `YYYY-MM-DD HH:MM:SS` in UTC, via `datetime('now')` | Date only, or Irish local time | The data model asked for date and time; UTC is SQLite's default | Times shown are an hour behind Irish time in summer | Keep date formatting accurate. |
+
+| IDs | `INTEGER PRIMARY KEY AUTOINCREMENT` | Plain `INTEGER PRIMARY KEY` | Matches the spec | Low |  |
+
+| Indexes | None | Indexes on foreign-key columns | "Add nothing you didn't list" | Searches slow down once there are thousands of rows | |
+
+| Starting lists | 32 counties, 20 instruments, 17 genres (AI's picks, e.g. "Violin / Fiddle", "Uilleann Pipes") | My own lists | Gave a working start for an Irish site | Missing or oddly named instruments; changing them needs a new migration | Counties: "32 counties. Only Ireland" and "The county's should never be deleted. They will never change." (Instrument and genre picks: not answered yet.) |
+
+| How rules were changed | New migrations 002, 004, 005, not edits to 001 | Edit 001 and rebuild the database | AGENTS.md rule | Low: more files, but a clear history | "Never edit a migration that has already been applied." (AGENTS.md, rule 2) |
+
+| No-spaces username rule | Two triggers, also blocking tabs and line breaks; migration stops if old data breaks it | Rebuild the user table with a CHECK | A rebuild would set off the CASCADE/SET NULL rules | Triggers are less visible: `check_db.py` doesn't count them as CHECK rules | |
+
+| Username length counting | App strips outer spaces before counting; the database counts the raw value | Count the same way in both | Friendlier for typing | Very small: the two could disagree on edge cases | |
+
+#### App behaviour
+
+| Decision | What the AI chose | What else it could have chosen | Why the AI chose it | Risk if it is wrong | My reason |
+|---|---|---|---|---|---|
+| Which app was rebuilt | Rewrote `bandfinder/` in place for `schema2/` | A new `bandfinder2/` folder | I picked this option | The old design's files are mixed in with the new | Suitbale file location. |
+
+| Old files left in place | `bandfinder/schema/`, `bandfinder/bandfinder.db`, `bandfinder/app.db`, `bandfinder/docs/data-model.md` kept, unused | Delete or archive them | I didn't ask for them to be deleted | Already caused confusion: the health check ran on the old `bandfinder/app.db` | My old Album Club project I want to keep as a history. I just have to be specific withe the AI to edit the right files. |
+
+| Default database path | Full path to `bandfinder2.db` in the top folder | Relative `app.db` | I picked bandfinder2.db; the full path works from any folder | Low | Fine location for the db. |
+
+| Connections | Each `db.py` function opens and closes its own connection through `open_db()`, all or nothing | One connection per web request | Simple to read; every function is safe on its own | Several connections per page load: fine now, slower under heavy use | Agreed with AIs reasoning. |
+
+| Friendly error messages | Pick the message by searching the SQLite error text for clues like `length(bio)` | Check every value in Python first | Keeps the rules in the database | If a constraint's wording changes, the wrong or a generic message shows | "If the database rejects data (a constraint fails), show the user a friendly message and keep them on the form." (AGENTS.md) |
+
+| Sign-up needs | County, age range, 1 instrument + level, ≥1 genre | Ask for everything on the profile page | My "required" answers in the interview | Sign-up form is long | "The rule in the app at sign-up is ok with me." (interview) |
+
+| Last instrument | Can't be removed | Allow it | My "at least one instrument" rule | A user can't swap their only instrument without adding the new one first | |
+| Extra filters on posts | Filter by instrument and genre | County only | The data model says tags are for filtering | Low | "Filters are only their to narrow your search." (health check answers) |
+
+| Missing pages | No edit pages for posts/comments; no admin page; admins made by SQL | Build them | I didn't ask | "(edited)" never appears through the website; admins can't add instruments in the app | This pages are good inclusions. Need an admin page and the ability ot edit posts/comments. |
+
+| Passwords | Minimum 8 characters, Werkzeug's default hashing | Longer minimum, complexity rules | Common minimum | Weak passwords like `password` are allowed | Ok password rule for now. Maybe change for stricter rules later.|
+
+| Login error | Same message for wrong username or wrong password | Separate messages | Doesn't reveal which usernames exist | Low | I am going to change this to have different error messages. Errors need to be undertsandable for all levels of users. |
+
+| Photo uploads | PNG/JPG/GIF/WEBP by file name and browser type, 2 MB, random file name in `static/uploads/`, old photo deleted | Check the actual file contents | Simple, no extra library | A non-image file renamed `.png` would be accepted | Good check for what the actual file is. |
+
+| Email shown on profiles | Every logged-in user can see each profile's email ("Contact") | Hide it, or add messaging later | No messaging in the spec, and people need a way to get in touch | Privacy: anyone who signs up can collect all emails | Up to the user to provide the email. |
+
+| No CSRF protection | Forms have no anti-forgery token | Add Flask-WTF or a hand-made token | Not in the spec; no new libraries | Another website could trick a logged-in user into posting or deleting | Good security check. |
+
+| Secret key | Read from `SECRET_KEY`; the app refuses to start without it | A fallback key | AGENTS.md rule | Low | "No secrets in code." (AGENTS.md) |
+
+| Someone else's post vs instrument | Deleting another user's post → 403; another user's instrument → 404 | Same code for both | The spec said exactly this | Low | This is ok |
+
+| Deleted users | Shown as *deleted user* in italics, no link | "[removed]", or hide the post | Matches the SET NULL wording | Low | "I want their posts and comments stay, shown as written by 'deleted user'." (interview) |
+
+| Order of tags | `GROUP_CONCAT` order isn't fixed | Sort alphabetically | Simpler SQL | Tags may appear in a different order on different pages | Alphabetically is fine. |
+
+#### Tests, docs and files
+
+| Decision | What the AI chose | What else it could have chosen | Why the AI chose it | Risk if it is wrong | My reason |
+|---|---|---|---|---|---|
+| Test location | `bandfinder/tests/`, temporary databases via `DATABASE_PATH` | Top-level `tests/` (the album club's) | Keeps Band Finder separate | Plain `python -m unittest` from `bandfinder/` finds 0 tests | Fine location. |
+
+| pytest | Not installed, never checked | Install it | No new libraries | The course asks for "also runs under pytest": unproven | Needed to be installed. |
+
+| Data model location | `docs2/data-model.md` | `docs/data-model.md`, as `AGENTS.md` says | `docs/` held the album club model | `AGENTS.md` still says the source of truth is `docs/data-model.md` | "Yes the folder docs2/ is where the Band Finder app data model should be." (Prompt 10) |
+
+| Spelling in my answers | Small fixes ("useless", "affect", "it's") | Copy exactly | Easier to read | My write-up should be in my own words | It should be in my words. |
+
+| Health check answers | Left out my `login_attempt` and `report` answers | Record them all | Those tables aren't in Band Finder | None, unless I meant to add those tables | No need to add the tables. |
+
+| Old spec | `docs2/band-finder-specifications.md` not updated for commitment, genres or 18+ | Update it | I didn't ask | It now contradicts the app | Needed updating. |
+
+| Old John Doe photo | Deleted the file with the account | Keep it | It belonged only to that account | Low | "Delete my John doe account entry that I added to the database, so it does not effect this." (Prompt 43) |
+
+**The AI's pick to check first:** `AGENTS.md` still tells every AI tool that the data model is `docs/data-model.md`, the schema is `schema/` and the database is `app.db`. Those are all the album club's files, so any agent following `AGENTS.md` checks Band Finder against the wrong model.
+
+## Prompt 52 — A specific error message for every mistake
+
+**Prompt:** "| Login error | Same message for wrong username or wrong password | Separate messages | Doesn't reveal which usernames exist | Low | I am going to change this to have different error messages. Errors need to be understandable for all levels of users. | I want to change this. I want all error handling messages to be unique to what the error is. 'Username inccorect', 'password too short' etc. Document this change in the 'changes I made later' section."
+
+**Answer summary:** The assistant changed `bandfinder/app.py` so every mistake has its own message:
+- **Login:** "No account was found with that username." / "That password is incorrect." / "Please enter your username/password."
+- **Sign-up:** a separate message for each field (username too short, too long or with spaces; email missing; password missing or too short; county, age range, instrument, skill level or genre missing or not on the list).
+- **Profile:** separate messages for years playing (not a number, below 0, over 80), bio, influences, county, age range and genres.
+- **Posts:** title missing or too long, description missing or too long, county, instruments, genres.
+- **Comments:** empty or too long.
+
+Each database rule also got its own message, in case the database itself rejects something. It updated the tests and added 7 new ones (109 pass), filled in the user's reason on the "Login error" row of the Prompt 51 table, and added a row to "What I changed after testing" in `docs2/data-model.md`. The database was not changed.
+
+## Prompt 53 — Re-add Prompt 52 to this tracker
+
+**Prompt:** "re add this prompt into the prompt tracker"
+
+**Answer summary:** The Prompt 52 entry was missing from this file, because the user's own edits to the decisions table were saved over it. The assistant added Prompt 52 back above this entry, without touching the user's edits (for example their "My reason" answers). The detailed tracker already had Prompt 52.

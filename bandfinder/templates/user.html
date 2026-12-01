@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import edited %}
 {% block title %}{{ profile.username }}{% endblock %}
 {% block content %}
 <section class="card profile">
@@ -8,15 +9,13 @@
     <div class="avatar large placeholder" aria-hidden="true">{{ profile.username[0]|upper }}</div>
   {% endif %}
   <div>
-    <h1>{{ profile.username }}</h1>
-    <p class="meta">
-      {{ profile.county_name or 'County not set' }}
-      {% if profile.genre_name %} · {{ profile.genre_name }}{% endif %}
-      {% if profile.age_range %} · {{ profile.age_range }}{% endif %}
-      {% if profile.commitment %} · <span class="tag">{{ profile.commitment }}</span>{% endif %}
-    </p>
+    <h1>{{ profile.username }}{% if profile.is_admin %} <span class="admin">(admin)</span>{% endif %}</h1>
+    <p class="meta">{{ profile.county_name }} · {{ profile.age_range }}</p>
     {% if profile.years_playing is not none %}
       <p>Playing for {{ profile.years_playing }} year{{ '' if profile.years_playing == 1 else 's' }}.</p>
+    {% endif %}
+    {% if genres %}
+      <p><strong>Genres:</strong> {% for genre in genres %}<span class="tag">{{ genre.genre_name }}</span> {% endfor %}</p>
     {% endif %}
     {% if profile.influences %}<p><strong>Influences:</strong> {{ profile.influences }}</p>{% endif %}
     {% if profile.bio %}<p class="bio">{{ profile.bio }}</p>{% endif %}
@@ -31,7 +30,7 @@
 {% if instruments %}
   <ul class="instruments">
     {% for i in instruments %}
-      <li><strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.instrument_skill_level }}</span></li>
+      <li><strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.skill_level }}</span></li>
     {% endfor %}
   </ul>
 {% else %}
@@ -44,7 +43,10 @@
     {% for p in posts %}
       <li class="card">
         <a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a>
-        <p class="meta">{{ p.county_name }} · <span class="tag">{{ p.commitment }}</span> · {{ p.created_at[:16] }} UTC</p>
+        <p class="meta">
+          {{ p.county_name }}
+          · {{ p.created_at[:16] }} UTC{{ edited(p.updated_at) }}
+        </p>
       </li>
     {% endfor %}
   </ul>

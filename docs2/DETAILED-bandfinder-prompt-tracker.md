@@ -1370,3 +1370,989 @@ I added this prompt to both trackers as Prompt 34.
 - **"Violin / Fiddle" and "DJ / Turntables"** are one entry each, so nobody has to pick between two names for the same thing.
 - **"Guitar"** is one entry, not split into acoustic, electric and so on.
 - **The file name**, `003_seed_counties_instruments_genres.sql`.
+
+---
+
+## Prompt 35 — Write test INSERT statements
+
+### Exact prompt
+
+````text
+Using schema2/001_initial.sql, write SQLite INSERT statements for me: first one good row
+in each parent table, then (A) a row that repeats a UNIQUE value, (B) a row that breaks a
+CHECK rule, (C) a child row whose foreign key points at id 999, which does not exist.
+Do NOT run them and do NOT tell me whether they will succeed.
+````
+
+### Exact answer
+
+Here are the statements. I haven't run any of them.
+
+**Good rows, one in each parent table**
+
+```sql
+-- county
+INSERT INTO county (county_name) VALUES ('Galway');
+
+-- instrument
+INSERT INTO instrument (instrument_name) VALUES ('Drums');
+
+-- genre
+INSERT INTO genre (genre_name) VALUES ('Indie');
+
+-- user (parent of posts, comments, instrument picks and genre picks)
+INSERT INTO user (username, email, password_hash, county_id, age_range, years_playing)
+VALUES ('drummer_dave', 'dave@example.com', 'scrambled-hash', 1, '18-25', 6);
+
+-- post (parent of comments and post tags)
+INSERT INTO post (user_id, title, description, county_id, commitment)
+VALUES (1, 'Drummer wanted for indie band', 'We gig around Galway most weekends.', 1, 'casual');
+```
+
+**(A) A row that repeats a UNIQUE value**
+
+```sql
+INSERT INTO user (username, email, password_hash, county_id, age_range)
+VALUES ('drummer_dave', 'another@example.com', 'scrambled-hash', 1, '26-35');
+```
+
+**(B) A row that breaks a CHECK rule**
+
+```sql
+INSERT INTO user (username, email, password_hash, county_id, age_range)
+VALUES ('young_sam', 'sam@example.com', 'scrambled-hash', 1, 'under 18');
+```
+
+**(C) A child row whose foreign key points at id 999**
+
+```sql
+INSERT INTO comment (post_id, user_id, body)
+VALUES (999, 1, 'Is this still available?');
+```
+
+To try them, open the database in your SQL tool and run `PRAGMA foreign_keys = ON;` first. SQLite ignores foreign keys without it.
+
+### Decisions I made that you did not specify
+- **The example values** (names, emails, `'scrambled-hash'`, and ids of 1 for the first user, county and post).
+- **Which rule each bad row tests:** (A) a repeated username, (B) the age-range list, (C) the comment → post link.
+- **The user inserts leave out `commitment`**, so they match the table both before and after migration 002.
+
+---
+
+(The prompt asking for the Git Bash commands to run the test INSERTs was not tracked, because I asked for it not to be.)
+
+---
+
+## Prompt 36 — Rules test predictions file
+
+### Exact prompt
+
+````text
+[Screenshot: "Your predictions. Fill this in before you press Enter on each one." A table with the columns Test | What I tried | I predict | What happened | Surprised? Why?, and the rows "A Duplicate", "B Breaks a CHECK", "C Points at id 999", each with "accept / reject" in the I predict column.]
+
+Track these tests. 
+
+Do it in a format like this table. 
+
+Stoe in a Rules test file in docs2/
+
+For A I predict it should work, all values match
+For B I predict it should fail, because my application shouldnt allow for under 18 value.
+For C It will work
+````
+
+### Exact answer
+
+I created [docs2/rules-test.md](docs2/rules-test.md) with your predictions table:
+
+| Test | What I tried | I predict |
+|---|---|---|
+| **A** Duplicate | a second user called `drummer_dave` | **accept**: it should work, all values match |
+| **B** Breaks a CHECK | a user with age range `under 18` | **reject**: it should fail, because my application shouldn't allow an under 18 value |
+| **C** Points at id 999 | a comment on post 999 | **accept**: it will work |
+
+The file also has the exact INSERT statement for each test in the "What I tried" column. I left **"What happened"** and **"Surprised? Why?"** empty for you to fill in after you press Enter on each one. I haven't run any of the tests.
+
+I added this prompt to both trackers as Prompt 36.
+
+### Decisions I made that you did not specify
+- **The file name** `docs2/rules-test.md`.
+- **A short note at the top** saying the tests run on `test.db` with `--fk`, and which good rows go in first.
+- **Your predictions are written in your words**, with small spelling fixes ("shouldn't", "an under 18 value").
+
+---
+
+## Prompt 37 — Result of test A
+
+### Exact prompt
+
+````text
+'A' worked, it was inserted. Suprised? No, it was not a duplicate value.
+````
+
+### Exact answer
+
+I've recorded that in [docs2/rules-test.md](docs2/rules-test.md):
+
+| Test | I predict | What happened | Surprised? Why? |
+|---|---|---|---|
+| **A** Duplicate | accept | Accepted: it was inserted. | No, it was not a duplicate value. |
+
+You're right that it wasn't a duplicate. I looked inside `test.db` (only reading it, nothing changed) and found **just one user**: `drummer_dave` with the email `another@example.com`. That's the row from test A. The **good user row** (`drummer_dave` with `dave@example.com`) was never inserted, so when you ran test A there was no other `drummer_dave` yet. Test A ended up adding the *first* one, so the UNIQUE rule wasn't really tested.
+
+To test it properly, run test A again now that `drummer_dave` is in the table:
+
+```bash
+python tools/sql.py test.db --fk "INSERT INTO user (username, email, password_hash, county_id, age_range) VALUES ('drummer_dave', 'another@example.com', 'scrambled-hash', 1, '26-35')"
+```
+
+Write down your prediction first. I've added a note under the table so you can record it as **A2**.
+
+I added this prompt to both trackers as Prompt 37.
+
+### Decisions I made that you did not specify
+- **I checked inside `test.db`** (read only) to see why A was accepted.
+- **I added a note under the table** explaining this, and suggesting a re-run called "A2".
+
+---
+
+## Prompt 38 — Result of test B
+
+### Exact prompt
+
+````text
+'B' failed. Suprised? No because 'under 18' is not a age_range value option
+````
+
+### Exact answer
+
+Recorded in [docs2/rules-test.md](docs2/rules-test.md):
+
+| Test | I predict | What happened | Surprised? Why? |
+|---|---|---|---|
+| **B** Breaks a CHECK | reject | Rejected: it failed (CHECK rule). | No, because 'under 18' is not an age_range value option. |
+
+Your prediction matched: the database itself enforces your 18+ decision. Test C is next. Remember to keep `--fk` in the command.
+
+I added this prompt to both trackers as Prompt 38.
+
+### Decisions I made that you did not specify
+- **"(CHECK rule)"** added to "What happened", to name which rule rejected it.
+
+---
+
+## Prompt 39 — Result of test C
+
+### Exact prompt
+
+````text
+'C' didnt work. Suprised? Yes but now I understand that it was looking for a user who did not exist.
+````
+
+### Exact answer
+
+Recorded in [docs2/rules-test.md](docs2/rules-test.md), in your words:
+
+| Test | I predict | What happened | Surprised? Why? |
+|---|---|---|---|
+| **C** Points at id 999 | accept | Rejected: it didn't work (FOREIGN KEY rule). | Yes, but now I understand that it was looking for a user who did not exist. |
+
+One small correction, which I've added as a note under the table. It wasn't the **user** that was missing, it was the **post**. The comment points at two things:
+- `user_id = 1`: this user **does** exist. It's `drummer_dave`, added by your test A.
+- `post_id = 999`: there is **no post 999**. In fact there are no posts at all in `test.db` yet.
+
+So the FOREIGN KEY rule refused a comment on a post that isn't there. That's exactly what it's for: without it, the database would hold a reply to nothing, which nobody could ever see.
+
+The prediction miss is useful material for your write-up. It shows the database protects the app even when you'd expect it to let something through.
+
+The only test left is **A2**, the re-run of test A now that `drummer_dave` exists.
+
+I added this prompt to both trackers as Prompt 39.
+
+### Decisions I made that you did not specify
+- **A note under the table** explaining that post 999, not the user, was the missing record. Your own words in the table are unchanged.
+- **"(FOREIGN KEY rule)"** added to "What happened".
+
+---
+
+(The prompt asking to change "user" to "post" in test C's answer was not tracked, because I asked for it not to be.)
+
+---
+
+## Prompt 40 — Remove the test copy
+
+### Exact prompt
+
+````text
+Can you now remove the test copy I am finished testing.
+````
+
+### Exact answer
+
+Done. I deleted `test.db`. Your real Band Finder database, `bandfinder2.db`, and the album club's `app.db` are untouched. Your test rows were only ever in the copy, so `bandfinder2.db` still has no users, just the 32 counties, 20 instruments and 17 genres.
+
+One thing to know: the **A2** re-run (test A again, once `drummer_dave` existed) was never done, so your rules test still has no result that actually tests the UNIQUE rule. If you want it later, make a fresh copy with `cp bandfinder2.db test.db`, insert the good user row first, then run test A.
+
+I added this prompt to both trackers as Prompt 40.
+
+### Decisions I made that you did not specify
+None.
+
+---
+
+## Prompt 41 — Connect the app to the new database
+
+### Exact prompt
+
+````text
+Continue to store the prompts in both files.
+
+Read AGENTS.md, docs2/data-model.md and schema2/001_initial.sql. Then look at how my app
+currently stores its data: [NAME THE FILE, e.g. app.py, and how it stores data now, e.g.
+"a Python list called tasks" or "I don't know, please find it and tell me before changing it"].
+
+Make my app store its data in the SQLite database instead:
+1. Create db.py with a get_connection() function that opens the database file (path from the
+   environment variable DATABASE_PATH, default app.db), sets row_factory to sqlite3.Row,
+   and runs PRAGMA foreign_keys = ON. Every database access in the app must use this function.
+2. In db.py, write simple functions to create, read, list, update and delete [MY MAIN
+   ENTITIES]. Use ? placeholders for every value, e.g.
+   conn.execute("SELECT * FROM loan WHERE id = ?", (loan_id,))
+   Never build SQL with f-strings, .format(), % or +.
+3. When something is not found, the function returns None and the route returns a 404 page.
+4. When the database rejects data (sqlite3.IntegrityError), show a friendly message on the
+   form instead of crashing.
+5. Remove any Python lists or dictionaries that were holding app data.
+6. Do not create or change tables: the schema is managed by tools/migrate.py.
+7. Do not rewrite files or features I did not mention. Do not add new libraries.
+
+When you are done, list every file you changed and what you changed in each, in plain English.
+Then list any decision you made that I did not specify.
+````
+
+### Exact answer
+
+Before changing anything, the assistant asked two questions:
+
+| Question | My answer |
+|---|---|
+| Your prompt still has the placeholders [NAME THE FILE] and [MY MAIN ENTITIES]. The only Band Finder app is bandfinder/app.py. It already stores everything in SQLite (no Python lists), but it uses the OLD design (bandfinder/schema, bandfinder.db): free-text instruments, one genre, no admin, no post tags. Which app should be connected to the new schema2 / bandfinder2.db design? (Options: Update bandfinder/ (Recommended) / New bandfinder2/ folder / Stop, explain first) | Update bandfinder/ (Recommended) |
+| The prompt says DATABASE_PATH should default to app.db, but app.db is your album club database. What should the default be? (Options: bandfinder2.db (Recommended) / app.db as written) | bandfinder2.db (Recommended) |
+
+Final answer:
+
+Done. Your Band Finder app in `bandfinder/` now uses the new design: `schema2/` and `bandfinder2.db`. **All 97 tests pass**, and the sign-up, login and landing pages load against the real `bandfinder2.db`.
+
+**How the app stored data before:** it already used SQLite, not Python lists. But it pointed at the **old** database (`bandfinder/bandfinder.db`, built from the old `bandfinder/schema/` files), and its SQL was written for the old tables. There were no Python lists or dictionaries holding app data to remove.
+
+**Files I changed**
+
+- **`bandfinder/db.py`** (rewritten)
+  - `get_connection()` now takes the file from `DATABASE_PATH`, defaulting to `bandfinder2.db` in the project's top folder. It sets `sqlite3.Row` and turns foreign keys on.
+  - A small helper, `open_db()`, saves changes if everything worked, undoes them all if anything failed, and always closes the connection.
+  - Functions for every entity, all using `?` placeholders:
+    - **Fixed lists:** list counties, instruments, genres.
+    - **Users:** create (together with their first instrument and their genres, all or nothing), get, get by username, list musicians with filters, update profile (replaces genres), delete.
+    - **A user's instruments and genres:** list, add, change level, remove.
+    - **Posts:** create (with instruments wanted and genres), get, list with filters, update (marks it edited), delete.
+    - **Comments:** create, get, list, update (marks it edited), delete.
+  - Anything not found returns `None` (or `False` for update/delete).
+- **`bandfinder/app.py`** (updated)
+  - Every route now calls `db.py`, and there's no SQL left in `app.py`.
+  - Not found → 404 page. Database rejects data → a friendly message on the same form, with a message for each rule (for example "Your bio can be at most 1,000 characters.").
+  - Sign-up now also asks for county, age range (18+ only), a first instrument with a level, and at least one genre.
+  - The profile has no commitment and several genres.
+  - Instruments are picked from the list.
+  - Posts ask for at least one instrument and can have genres.
+  - The posts page can also filter by instrument and genre.
+- **Templates:**
+  - Updated to match: `register.html`, `profile_edit.html`, `musicians.html`, `user.html`, `posts.html`, `post_new.html`, `post.html`, and `base.html` (shows "(admin)" in the menu).
+  - **New:** `_macros.html`, three small reusable pieces: the writer's name with "(admin)" or "deleted user", the "(edited)" label, and checkbox lists.
+- **`bandfinder/static/style.css`:** styles for the checkbox lists and the "(admin)" label, added at the end.
+- **`bandfinder/tests/`:** `helpers.py`, `test_constraints.py` and `test_app.py` rewritten for the new tables. Every rule has a bad-data test, the delete rules are tested, and there's a test that data survives closing and reopening the database. Tests use temporary databases, never `bandfinder2.db`.
+- **`bandfinder/README.md`:** updated run instructions for `bandfinder2.db` and `schema2/`.
+
+**Not changed:** no tables (the `schema2/` files are untouched), no new libraries. The old `bandfinder/schema/`, `bandfinder/bandfinder.db` and `bandfinder/docs/data-model.md` are left as they were, but are no longer used.
+
+I added this prompt to both trackers as Prompt 41.
+
+### Decisions I made that you did not specify
+- **Default database is the full path to `bandfinder2.db`**, so the app finds it whichever folder you start it from.
+- **The `open_db()` helper**, so each function is "all or nothing".
+- **Sign-up asks for one instrument**, with more added on the profile page.
+- **You can't remove your last instrument**, since you said every user needs at least one.
+- **New filters on the posts page** (instrument and genre). Your data model said post tags are for filtering.
+- **No pages yet for editing posts and comments, or for admins adding instruments and genres.** The `db.py` functions for editing exist, and "(edited)" shows when something is changed, but you didn't ask for the pages. Admins are made by setting `is_admin` to 1 directly in the database.
+- **"deleted user" is shown in italics**, with no link.
+- **The friendly messages' wording.**
+- **Upload limits stay as before:** PNG/JPG/GIF/WEBP, 2 MB.
+
+---
+
+(The prompt asking for the Git Bash commands to run the app was not tracked, because I asked for it not to be.)
+
+---
+
+## Prompt 42 — "No module named 'flask'" error
+
+### Exact prompt
+
+````text
+morrinc@DUB-65YJDOZDXUI UCRT64 ~/Documents/lowcode-project/bandfinder (bandfinder-data-model)
+$ python3 app.py
+Traceback (most recent call last):
+  File "C:\Users\morrinc\Documents\lowcode-project\bandfinder\app.py", line 10, in <module>
+    from flask import (
+    ...<9 lines>...
+    )
+ModuleNotFoundError: No module named 'flask'
+````
+
+### Exact answer
+
+The app is fine. The problem is **which Python** ran it.
+
+`python3` started the **Windows Store Python** (`.../WindowsApps/python3`), which doesn't have Flask installed. Flask (version 3.1.3) is installed in your project's **virtual environment**, `.venv`, so the app has to run with that Python. On Windows, the virtual environment's command is `python`, not `python3`.
+
+**Fix:** from the `bandfinder` folder you're in, run these three commands:
+
+```bash
+source ../.venv/Scripts/activate
+```
+```bash
+export SECRET_KEY="replace-with-your-own-long-random-text"
+```
+```bash
+python app.py
+```
+
+After the first command, you'll see `(.venv)` at the start of the prompt. That means the right Python is switched on.
+
+**Or, without activating**, point straight at the virtual environment's Python:
+
+```bash
+../.venv/Scripts/python.exe app.py
+```
+
+(You still need the `export SECRET_KEY=...` line first.)
+
+Then open http://127.0.0.1:5000.
+
+I added this prompt to both trackers as Prompt 42.
+
+### Decisions I made that you did not specify
+None.
+
+---
+
+## Prompt 43 — No spaces in usernames; delete the John Doe account
+
+### Exact prompt
+
+````text
+Continue to track prompts and answers in both documents.
+
+I think I would like to change how usernames are created and stored. Right now I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. 
+
+Delete my John doe account entry that I added to the database, so it does not effect this.
+````
+
+### Exact answer
+
+Before deleting, the assistant asked one question:
+
+| Question | My answer |
+|---|---|
+| The 'John Doe' account (id 1) has one post: 'Looking for vocalist to play and gig with!'. Because of your SET NULL rule, deleting the account keeps that post, shown as written by 'deleted user'. What should happen to the post? Deleting is permanent and can't be undone. (Options: Delete post too (Recommended) / Keep as deleted user) | Delete post too (Recommended) |
+
+Final answer:
+
+Done. Usernames now have to be **one word with no spaces** (for example `john_doe`), and the John Doe account is gone.
+
+**1. Deleted the John Doe account**
+- Removed from `bandfinder2.db`: his post ("Looking for vocalist to play and gig with!"), then his account. His instrument pick (Guitar: intermediate) and genre pick went with it automatically, because of your CASCADE rule.
+- Deleted his profile photo file from `bandfinder/static/uploads/`.
+- `bandfinder2.db` now has **no users, posts or comments**. The counties, instruments and genres are untouched.
+
+**2. New rule: no spaces in usernames**
+- **New migration [schema2/004_username_no_spaces.sql](schema2/004_username_no_spaces.sql)**, applied to `bandfinder2.db`.
+  - SQLite can't add a CHECK rule to an existing table, and rebuilding the user table would set off your delete rules. So two **triggers** (small rules the database runs automatically) block a username with a space when a user is created, or when a username is changed.
+  - If any existing username already had a space, the migration would stop and change nothing. That's why John Doe had to go first.
+- **[bandfinder/app.py](bandfinder/app.py):** the sign-up page checks for spaces first and shows "Usernames must be one word, with no spaces." The same message shows if the database itself rejects one.
+- **[bandfinder/templates/register.html](bandfinder/templates/register.html):** the label now says "one word with no spaces, e.g. john_doe", and the browser won't submit a username with a space.
+- **Tests:** 5 new tests cover a space, a tab, changing a username to one with a space, a one-word name being allowed, and the sign-up page message. **All 102 tests pass.**
+- **[docs2/data-model.md](docs2/data-model.md):**
+  - The username rule now says "one word with no spaces", in the fields table and the ERD.
+  - A new row in "What I changed after testing" (2026-12-01), with your reason.
+
+You can now sign up again with a one-word username, such as `john_doe`.
+
+I added this prompt to both trackers as Prompt 43.
+
+### Decisions I made that you did not specify
+- **Tabs and line breaks are blocked too**, not just spaces, since they're also "blank" characters.
+- **Triggers rather than a CHECK rule**, so no posts or comments are touched (same approach as the earlier 3–30 rule).
+- **The migration stops if an old username has a space**, rather than changing it.
+- **Other characters are still allowed**, such as `_`, `-`, `.` and numbers. Only blank characters are blocked.
+- **His profile photo file was deleted too**, since it belonged only to that account.
+- **The wording of the change-log row and the error message.**
+
+---
+
+## Prompt 44 — Track the username change
+
+### Exact prompt
+
+````text
+Track this change in the "Changes I made" section
+````
+
+### Exact answer
+
+It's already there. The only section like this in your project is **"What I changed after testing"** at the bottom of [docs2/data-model.md](docs2/data-model.md). I added the username change to it last time:
+
+| Date | What I changed | Why (what testing showed me) |
+|---|---|---|
+| 2026-12-01 | Usernames must be one word with no spaces, for example `john_doe` (`schema2/004_username_no_spaces.sql`). The test account "John Doe" and its post were deleted first. | When testing, I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. |
+
+So I haven't changed anything this time.
+
+Your course prompt `prompts/05-what-did-you-decide.md` also says to add changes like this to the **"Decisions I have made"** table in `AGENTS.md`. That table doesn't have the username rule (or the commitment removal) yet. I can add both rows if you'd like.
+
+I added this prompt to both trackers as Prompt 44.
+
+### Decisions I made that you did not specify
+None.
+
+---
+
+## Prompt 45 — Add the changes to AGENTS.md
+
+### Exact prompt
+
+````text
+Yes, add them
+````
+
+(Answer to the question "Add both changes to the Decisions table in AGENTS.md?")
+
+### Exact answer
+
+Done. I added two rows to the **"Decisions I have made"** table in [AGENTS.md](AGENTS.md):
+
+| Decision | What I chose | Why |
+|---|---|---|
+| Commitment (casual / serious) on a user's profile | Removed from the user table (`schema2/002_remove_user_commitment.sql`). Posts keep their own commitment. | I dont think this information is necessary. People can give false hope to other users about their commitment. Everyone would enter that they are serious rather than casual. |
+| Usernames with spaces | Not allowed: one word only, e.g. `john_doe` (`schema2/004_username_no_spaces.sql`) | When testing, I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. |
+
+The "Why" column uses your own words, copied from `docs2/data-model.md`. Nothing else in `AGENTS.md` changed.
+
+I added this prompt to both trackers as Prompt 45.
+
+### Decisions I made that you did not specify
+- **The wording of the "Decision" and "What I chose" columns.**
+- **The rows go at the bottom of the table**, after your county row.
+
+---
+
+## Prompt 46 — Health check answers
+
+### Exact prompt
+
+````text
+I have ran the health check on my db and code. It has cautioned some rows that could need updating or not. Let me explain each of the cautioned  rows. Please enter my response for these in the docs2/data-model.md file.
+
+TABLE: comment
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): post_id, body, created_at, removed_by_admin
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ✓ CHECK rules: 3
+  ✓ Foreign key comment.user_id -> user.id, ON DELETE SET NULL
+  ⚠ Foreign key comment.post_id -> post.id, ON DELETE CASCADE: deleting a post silently deletes its comment rows. Decision needed: was this yours? Write the reason in docs/data-model.md.
+
+A: Each row does not have to be unique.
+A: Yes, deleting a post should delete its comments. The comments would be usless without context. 
+
+TABLE: county
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): name
+  ✓ UNIQUE: name
+  ⚠ No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?
+      (no foreign keys in this table)
+
+A: The county option is from a fixed list.
+
+TABLE: genre
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): name
+  ✓ UNIQUE: name
+  ⚠ No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?
+      (no foreign keys in this table)
+
+A: There is a fixed list of genres but admins can add or remove different genres.
+
+TABLE: instrument
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): name
+  ✓ UNIQUE: name
+  ⚠ No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?
+      (no foreign keys in this table)
+
+A: Same again, there is a fixed list of instruments but admins can add or remove different instruments.
+
+TABLE: login_attempt
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): email, attempted_at
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ✓ CHECK rules: 1
+      (no foreign keys in this table)
+
+A: This is only for a log in attempt so it will only be the one user email.
+
+TABLE: post
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): title, description, county_id, commitment, created_at, expires_at
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ✓ CHECK rules: 4
+  ✓ Foreign key post.county_id -> county.id, ON DELETE RESTRICT
+  ✓ Foreign key post.user_id -> user.id, ON DELETE SET NULL
+
+A: Title and description can be duplicate. That is up to the user creating the post.
+
+TABLE: post_genre
+  ✓ Primary key: post_id, genre_id
+  ⚠ No NOT NULL columns. Is every field really optional?
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ⚠ No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?
+  ✓ Foreign key post_genre.genre_id -> genre.id, ON DELETE RESTRICT
+  ⚠ Foreign key post_genre.post_id -> post.id, ON DELETE CASCADE: deleting a post silently deletes its post_genre rows. Decision needed: was this yours? Write the reason in docs/data-model.md.
+
+A: Yes genre is optional for the user to choose in their post, they could be looking for a overall instrument player. Filters are only their to narrow your search. Can be duplicate. Genres can be added/removed by admin so its not fixed. Yes post genres should be deleted after a post is deleted. Having loose genres could effect other users searching results.
+
+TABLE: post_instrument
+  ✓ Primary key: post_id, instrument_id
+  ⚠ No NOT NULL columns. Is every field really optional?
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ⚠ No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?
+  ✓ Foreign key post_instrument.instrument_id -> instrument.id, ON DELETE RESTRICT
+  ⚠ Foreign key post_instrument.post_id -> post.id, ON DELETE CASCADE: deleting a post silently deletes its post_instrument rows. Decision needed: was this yours? Write the reason in docs/data-model.md.
+
+A: The same principles as the genres table apply.
+
+TABLE: report
+  ✓ Primary key: id
+  ✓ Required (NOT NULL): reason, status, created_at
+  ⚠ No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?
+  ✓ CHECK rules: 3
+  ✓ Foreign key report.reported_user_id -> user.id, ON DELETE SET NULL
+  ✓ Foreign key report.reporter_id -> user.id, ON DELETE SET NULL
+
+A: The report options can be thehe same or different so not UNIQUE.
+````
+
+### Exact answer
+
+I've added your answers to a new **"Health check review"** section in [docs2/data-model.md](docs2/data-model.md), just above "What I changed after testing". But first, something important:
+
+**The health check you pasted was run on the wrong database.** It lists tables and columns that aren't in your Band Finder design:
+- a `login_attempt` table and a `report` table
+- `county.name` (yours is `county_name`)
+- `comment.removed_by_admin` and `post.expires_at`
+
+These only exist in **`bandfinder/app.db`**, the database from the first Band Finder project that you deleted. Your real database is **`bandfinder2.db`** in the top folder. Next time, run the check like this from the top folder:
+
+```bash
+python tools/check_db.py bandfinder2.db --src bandfinder
+```
+
+I ran it on `bandfinder2.db` myself (it only reads the database). Most of the same warnings appear, so most of your answers still apply. In the new section:
+
+- **Added, in your words:** comment (no UNIQUE, and CASCADE from post), county, genre and instrument (no CHECK), post (no UNIQUE), post_genre and post_instrument (no CHECK, and CASCADE from post).
+- **Also covered:** the real check also warns about `user_genre` and `user_instrument` being deleted with the user (CASCADE). Those are your decisions from the interview, so the section points to the delete rules table, where your reasons already are.
+- **Left out:** your answers for `login_attempt` and `report`, because those tables aren't part of Band Finder.
+- **Not needed:** your answers about post_genre and post_instrument having "no NOT NULL" and "no UNIQUE". In `bandfinder2.db` those columns *are* required and *do* have a UNIQUE rule (each genre/instrument only once per post), so those warnings don't appear there.
+
+No database or code changes were needed.
+
+I added this prompt to both trackers as Prompt 46.
+
+### Decisions I made that you did not specify
+- **A new section called "Health check review"**, as a table of Table | Warning | My answer.
+- **Small spelling fixes** in your answers ("useless", "it's", "an overall", "there", "affect").
+- **Your long post_genre answer split into two rows**: one for the CHECK warning, one for the CASCADE warning.
+- **The post_instrument CASCADE answer spelled out** ("post instruments should be deleted after a post is deleted"), based on your "same principles as the genres table".
+- **The user_genre / user_instrument rows** point to your existing delete-rule reasons.
+
+---
+
+## Prompt 47 — Remove commitment from posts too
+
+### Exact prompt
+
+````text
+I asked before to remove the commitment field. It got changed in the profile section but when you are creating a post it is still there, Could you remove it here also.
+````
+
+### Exact answer
+
+Done. **Commitment is now gone from posts as well**, so it isn't anywhere in Band Finder.
+
+Why it was still there: last time I only removed it from the **user** table, and the data model said "Posts still have their own `commitment` field". I should have checked with you about posts then.
+
+**What I changed**
+- **New migration [schema2/005_remove_post_commitment.sql](schema2/005_remove_post_commitment.sql)**: removes the `commitment` column from the post table. Applied to `bandfinder2.db`, which had no posts, so nothing was lost.
+- **[bandfinder/db.py](bandfinder/db.py):** creating, listing and updating posts no longer use commitment.
+- **[bandfinder/app.py](bandfinder/app.py):** removed the commitment form field, the commitment filter and its error message.
+- **Templates:**
+  - The **new post** form no longer asks for commitment.
+  - The **posts page** no longer has a Commitment filter.
+  - The post page, posts list and the post list on profiles no longer show a casual/serious tag.
+- **Tests:** updated to match, with a new test that checks the post table has no commitment column. **All 102 tests pass.**
+- **[docs2/data-model.md](docs2/data-model.md):** removed `commitment` from the post fields and the ERD, and added a row to "What I changed after testing" (2026-12-01) with your words.
+- **[AGENTS.md](AGENTS.md):** your commitment row in "Decisions I have made" now says it was removed from both profiles and posts.
+
+I added this prompt to both trackers as Prompt 47.
+
+### Decisions I made that you did not specify
+- **A new migration (005)** rather than editing 001, following your "never edit an applied migration" rule.
+- **The change-log reason** uses your words from this prompt plus your earlier reason ("people can give false hope…").
+- **I updated the existing commitment row in `AGENTS.md`**, rather than adding a new one, since it said "Posts keep their own commitment", which is no longer true.
+- **I didn't change the old spec `docs2/band-finder-specifications.md`**, which still mentions commitment. Tell me if you want that updated too.
+
+---
+
+## Prompt 48 — Constraint tests
+
+### Exact prompt
+
+````text
+Read AGENTS.md, docs2/data-model.md, schema2/ and db.py.
+
+Write tests in tests/test_constraints.py using Python's built-in unittest (they must also run
+with pytest). Each test must create a fresh temporary database by running the files in
+schema/ in number order, and must never touch app.db.
+
+Write one test for EACH of these, each one trying to put BAD data in and checking it is REJECTED:
+- a duplicate value in a UNIQUE field
+- a value that breaks a CHECK rule
+- a missing value in a required (NOT NULL) field
+- a row pointing at a [PARENT] that does not exist (foreign key), using db.get_connection()
+- my delete rule: [RESTRICT: deleting a parent with children is blocked / CASCADE: the
+  children are deleted too / SET NULL: the children's link is emptied]
+Also write:
+- one test that saves a record, closes the connection, opens the file again and finds it
+- one test that asking for an id that does not exist returns None (not an error)
+
+Do not change my app, db.py or the schema to make a test pass. If a test fails, tell me why.
+Tell me the exact command to run the tests on [Windows / Mac].
+Then list any decision you made that I did not specify.
+````
+
+### Exact answer
+
+Good news: **these tests already exist**, in [bandfinder/tests/test_constraints.py](bandfinder/tests/test_constraints.py). I wrote them when I connected the app to `schema2/` (Prompt 41), and updated them in Prompts 43 and 47. I've run them again just now: **all 67 tests in that file pass**, so nothing is failing, and I didn't change any files this time.
+
+How they match your list:
+
+| You asked for | Test that does it |
+|---|---|
+| Fresh temporary database from the migration files, in number order, never `app.db` | Every test's `setUp` calls `make_temp_database()` in `tests/helpers.py`. It runs `schema2/001` to `005` in order (with `tools/migrate.py`) into a new temporary file, and deletes it afterwards. |
+| Duplicate in a UNIQUE field | `test_duplicate_username_ignoring_case_rejected` ("ana", then "ANA"). There are also tests for email, county, instrument, genre, and the same instrument/genre twice. |
+| Breaks a CHECK rule | `test_under_18_age_range_rejected`. There are also tests for username length, no spaces, years 0–80, bio, influences, title, description, comment, skill level and is_admin. |
+| Missing required (NOT NULL) value | `test_missing_username_rejected`. There are also tests for password, county, age range, title, skill level and names. |
+| Foreign key to a parent that doesn't exist, using `db.get_connection()` | `test_unknown_post_rejected` (a comment on post 999). The test connection comes from `db.get_connection()`. There are also tests for unknown user, county, instrument and genre. |
+| Your delete rules | `test_deleting_user_keeps_posts_and_comments_as_deleted_user` (SET NULL), `test_deleting_post_deletes_its_comments_and_tags` (CASCADE), `test_county_with_users_cannot_be_deleted` (RESTRICT), plus the instrument, genre and user-pick rules. |
+| Save, close, reopen, find it | `test_data_survives_closing_and_reopening` |
+| Missing id returns None | `test_missing_things_return_none` (`db.get_user(999)`, `db.get_post(999)`, `db.get_comment(999)`) |
+
+Because your prompt still had the placeholders `[PARENT]` and `[RESTRICT / CASCADE / SET NULL]`, I've covered **every** delete rule in your data model, not just one.
+
+**The command to run the tests on Windows.** Run it from the `bandfinder` folder.
+
+PowerShell:
+```powershell
+..\.venv\Scripts\python.exe -m unittest discover tests -v
+```
+
+Git Bash:
+```bash
+../.venv/Scripts/python.exe -m unittest discover tests -v
+```
+
+To run **only** `test_constraints.py`, add `-p "test_constraints.py"` to the end of either command.
+
+**pytest isn't installed** in your `.venv`, so I couldn't check the "also runs with pytest" part myself. The tests are plain `unittest` tests, which pytest can run. If you want to check, install it once with `pip install pytest` (with `.venv` active), then run `pytest tests` from the `bandfinder` folder.
+
+I added this prompt to both trackers as Prompt 48.
+
+### Decisions I made that you did not specify
+- **Used `bandfinder/tests/test_constraints.py` and `schema2/`**, not `tests/` and `schema/` in the top folder. Those top-folder ones belong to your album club app.
+- **No new tests were written**, because every item on your list was already covered and passing.
+- **I didn't install pytest**, because it would add a new library.
+
+---
+
+## Prompt 49 — Running `python -m unittest -v`
+
+### Exact prompt
+
+````text
+I want to run python -m unittest -v. How do I run for my band finder webpage.
+````
+
+### Exact answer
+
+Run it from **inside the `bandfinder/tests` folder**. That's where unittest can find the test files.
+
+**Git Bash**
+```bash
+cd /c/Users/morrinc/Documents/lowcode-project/bandfinder/tests
+```
+```bash
+source ../../.venv/Scripts/activate
+```
+```bash
+python -m unittest -v
+```
+
+**PowerShell**
+```powershell
+cd C:\Users\morrinc\Documents\lowcode-project\bandfinder\tests
+```
+```powershell
+..\..\.venv\Scripts\Activate.ps1
+```
+```powershell
+python -m unittest -v
+```
+
+I tried it: from `bandfinder/tests` it runs **102 tests, all OK**.
+
+**Why not from the `bandfinder` folder?** Plain `python -m unittest` only looks in the folder you're in, plus sub-folders that are Python "packages" (folders with an `__init__.py` file). `tests/` isn't one, so from `bandfinder/` it says **"Ran 0 tests"**. From `bandfinder/` you'd add `discover tests`:
+
+```bash
+python -m unittest discover tests -v
+```
+
+Both ways run the same 102 tests on temporary databases. Your real `bandfinder2.db` is never touched.
+
+I added this prompt to both trackers as Prompt 49.
+
+### Decisions I made that you did not specify
+- **I didn't change any files** (for example, adding an `__init__.py`), because running from the `tests` folder already works.
+
+---
+
+## Prompt 50 — Review of every decision the AI made
+
+(Logged afterwards, in Prompt 51, because this prompt said not to change any files.)
+
+### Exact prompt
+
+````text
+Do not change any files. Look back over everything you have done in this conversation and
+in this project today.
+
+List every decision you made that I did not explicitly specify. Include names you chose,
+data types, limits, default values, delete behaviour (ON DELETE), error handling, libraries,
+file locations, and anything you removed or rewrote.
+
+Give me a table with these columns:
+| Decision | What you chose | What else you could have chosen | Why you chose it | Risk if it is wrong |
+
+Then tell me which ONE of these decisions you think I should check first, and why.
+````
+
+### Exact answer
+
+I haven't changed any files, as you asked. That includes the prompt trackers, so this prompt isn't logged yet: tell me if you want it added.
+
+The list covers this whole conversation, with most rows about the current Band Finder app (`schema2/`, `bandfinder2.db`, `bandfinder/`).
+
+#### Database and schema
+
+| Decision | What you chose | What else you could have chosen | Why you chose it | Risk if it is wrong |
+|---|---|---|---|---|
+| Table names | `user`, `user_instrument`, `user_genre`, `post_instrument`, `post_genre` | `users`, `musician_instrument`, `post_tag`… | Short, and each linking table is named after the two tables it joins | Low: cosmetic, but every query and test uses these names |
+| Admin switch type | `is_admin INTEGER` 0/1, default 0 | TEXT 'yes'/'no', or a separate admin table | SQLite has no true/false type; 0/1 is the usual way | Low |
+| "Upper/lower case count as the same" | `COLLATE NOCASE` on username, email, instrument and genre names | Store everything lower-case, or a trigger | Built into SQLite, simplest | It only folds A–Z; accented letters (É/é) still count as different |
+| Post title rule | Only length 1–200 checked | Also "not blank", like description and comment | Followed the data model wording exactly | A title of only spaces passes the database (the app strips spaces first, so only direct SQL could do it) |
+| Email rule | Only NOT NULL + UNIQUE | A CHECK that it contains `@` (the first build had one) | Your data model listed no format rule | Rubbish emails like `abc` can be stored if someone bypasses the form |
+| Date format | TEXT `YYYY-MM-DD HH:MM:SS` in UTC, via `datetime('now')` | Date only, or Irish local time | Your data model asked for date and time; UTC is SQLite's default | Times shown are an hour behind Irish time in summer |
+| IDs | `INTEGER PRIMARY KEY AUTOINCREMENT` | Plain `INTEGER PRIMARY KEY` | Matches your spec | Low |
+| Indexes | None | Indexes on foreign-key columns | You said add nothing you didn't list | Searches slow down once there are thousands of rows |
+| Starting lists | 32 counties, 20 instruments, 17 genres (my picks, e.g. "Violin / Fiddle", "Uilleann Pipes") | Your own lists | Gave a working start for an Irish site | Missing or oddly named instruments; changing them now needs a new migration |
+| How rules were changed | New migrations 002, 004, 005, not edits to 001 | Edit 001 and rebuild the database | Your rule: never edit an applied migration | Low: more files, but a clear history |
+| No-spaces username rule | Two triggers, also blocking tabs and line breaks; the migration stops if old data breaks it | Rebuild the user table with a CHECK | A rebuild would set off your CASCADE/SET NULL rules | Triggers are less visible: `check_db.py` doesn't count them as CHECK rules |
+| Username length counting | The app strips outer spaces before counting; the database counts the raw value | Count the same way in both | Friendlier for typing | Very small: the two could disagree on edge cases |
+
+#### App behaviour
+
+| Decision | What you chose | What else you could have chosen | Why you chose it | Risk if it is wrong |
+|---|---|---|---|---|
+| Which app was rebuilt | Rewrote `bandfinder/` in place for `schema2/` | A new `bandfinder2/` folder | You picked this option | The old design's files are mixed in with the new (next row) |
+| Old files left in place | `bandfinder/schema/`, `bandfinder/bandfinder.db`, `bandfinder/app.db`, `bandfinder/docs/data-model.md` kept, unused | Delete or archive them | You didn't ask me to delete them | **Already caused confusion:** your health check ran on the old `bandfinder/app.db` |
+| Default database path | Full path to `bandfinder2.db` in the top folder | Relative `app.db`, as your prompt said | You picked bandfinder2.db; the full path works from any folder | Low |
+| Connections | Each `db.py` function opens and closes its own connection through `open_db()`, all or nothing | One connection per web request | Simple to read; every function is safe on its own | Several connections per page load: fine now, slower under heavy use |
+| Friendly error messages | Pick the message by searching the SQLite error text for clues like `length(bio)` | Check every value in Python first | Keeps the rules in the database, as AGENTS.md asks | If a constraint's wording changes, the wrong or a generic message shows |
+| Sign-up needs | County, age range, 1 instrument + level, ≥1 genre | Ask for everything on the profile page instead | Your "required" answers in the interview | Sign-up form is long |
+| Last instrument | Can't be removed | Allow it | Your "at least one instrument" rule | A user can't swap their only instrument without adding the new one first |
+| Extra filters on posts | Filter by instrument and genre | County only | The data model says tags are for filtering | Low |
+| Missing pages | No edit pages for posts/comments; no admin page; admins made by SQL | Build them | You didn't ask | "(edited)" never appears through the website; admins can't add instruments in the app |
+| Passwords | Minimum 8 characters, Werkzeug's default hashing | Longer minimum, complexity rules | Common minimum | Weak passwords like `password` are allowed |
+| Login error | Same message for wrong username or wrong password | Separate messages | Doesn't reveal which usernames exist | Low |
+| Photo uploads | PNG/JPG/GIF/WEBP by file name and browser type, 2 MB, random file name in `static/uploads/`, old photo deleted | Check the actual file contents | Simple, no extra library | A non-image file renamed `.png` would be accepted |
+| Email shown on profiles | Every logged-in user can see each profile's email ("Contact") | Hide it, or add messaging later | Spec had no messaging and people need a way to get in touch | **Privacy:** anyone who signs up can collect all emails |
+| No CSRF protection | Forms have no anti-forgery token | Add Flask-WTF or a hand-made token | Not in the spec; you said no new libraries | Another website could trick a logged-in user into posting or deleting |
+| Secret key | Read from `SECRET_KEY`; the app refuses to start without it | A fallback key | Your "no secrets in code" rule | Low |
+| Someone else's post vs instrument | Deleting another user's post → 403; another user's instrument → 404 | Same code for both | Your spec said exactly this | Low |
+| Deleted users | Shown as *deleted user* in italics, no link | "[removed]", or hide the post | Matches your SET NULL wording | Low |
+| Order of tags | `GROUP_CONCAT` order isn't fixed | Sort alphabetically | Simpler SQL | Tags may appear in a different order on different pages |
+
+#### Tests, docs and files
+
+| Decision | What you chose | What else you could have chosen | Why you chose it | Risk if it is wrong |
+|---|---|---|---|---|
+| Test location | `bandfinder/tests/`, temporary databases via `DATABASE_PATH` | Top-level `tests/` (your album club's) | Keeps Band Finder separate | Plain `python -m unittest` from `bandfinder/` finds 0 tests |
+| pytest | Not installed, never checked | Install it | You said no new libraries | Your course asks for "also runs under pytest": unproven |
+| Data model location | `docs2/data-model.md` | `docs/data-model.md`, as `AGENTS.md` says | `docs/` held the album club model; you confirmed `docs2/` | **`AGENTS.md` still says the source of truth is `docs/data-model.md`** (next section) |
+| Spelling in your answers | Small fixes ("useless", "affect", "it's") | Copy exactly | Easier to read | Your write-up should be in your own words; check you're happy with them |
+| Health check answers | Left out your `login_attempt` and `report` answers | Record them all | Those tables aren't in Band Finder | None, unless you meant to add those tables |
+| Old spec | `docs2/band-finder-specifications.md` not updated for commitment, genres or 18+ | Update it | You didn't ask | It now contradicts the app |
+| Old John Doe photo | Deleted the file with the account | Keep it | It belonged only to that account | Low |
+
+#### Which one to check first
+
+**The data model location in `AGENTS.md`.** It still tells every AI tool that:
+- the data model is in `docs/data-model.md`
+- the schema is in `schema/`
+- the database is `app.db`
+
+All three are your **album club** files, not Band Finder's. Any agent that follows `AGENTS.md` (Gemini, Copilot, or me in a new session) will check Band Finder against the wrong model. Its "stop and ask if the code and data model disagree" rule would then fire constantly, or worse, it would "fix" Band Finder to match the album club.
+
+This has probably already happened: Gemini's week 3 findings described columns that don't exist in Band Finder. Pointing `AGENTS.md` at `docs2/data-model.md`, `schema2/` and `bandfinder2.db` is a two-minute fix that protects every later step. The next thing to check is the old, unused files in `bandfinder/`, for the same reason.
+
+#### Decisions I made that you did not specify
+None this time. I only reviewed and didn't change anything.
+
+---
+
+## Prompt 51 — Put the decisions table in the short tracker
+
+### Exact prompt
+
+````text
+Put this table into docs2/bandfinder-prompts-tracker.md. If I have already mentioned a reason for these changes before, add that reason for the change, if not leave blank and let me answer.
+````
+
+### Exact answer
+
+Done. The table is now in [docs2/bandfinder-prompts-tracker.md](docs2/bandfinder-prompts-tracker.md), under **Prompt 51**, with a new last column called **"My reason"**.
+
+**Reasons I filled in**, because you'd already given them (in your words, with where you said them):
+
+| Decision | Your reason | Where you said it |
+|---|---|---|
+| Upper/lower case count as the same | "Having same names with lower/upper case could allow for potential fraud impersinator accounts." | docs2/data-model.md |
+| Starting lists (counties only) | "32 counties. Only Ireland" / "The county's should never be deleted. They will never change." | Interview |
+| New migrations, not editing 001 | "Never edit a migration that has already been applied." | AGENTS.md |
+| Friendly error messages | "If the database rejects data (a constraint fails), show the user a friendly message and keep them on the form." | AGENTS.md |
+| Sign-up needs | "The rule in the app at sign-up is ok with me." | Interview |
+| Extra filters on posts | "Filters are only their to narrow your search." | Health check answers |
+| Secret key | "No secrets in code." | AGENTS.md |
+| Deleted users | "I want their posts and comments stay, shown as written by 'deleted user'." | Interview |
+| Data model location | "Yes the folder docs2/ is where the Band Finder app data model should be." | Prompt 10 |
+| Old John Doe photo | "Delete my John doe account entry that I added to the database, so it does not effect this." | Prompt 43 |
+
+**Left blank for you to answer** (27 rows), for example:
+- table names, is_admin type, email rule, date format, indexes
+- the instrument and genre picks
+- the connection approach, passwords, photo checks
+- **email shown on profiles**, **no CSRF protection**
+- missing edit/admin pages, test location, pytest, the old spec and old files
+
+Your words are copied exactly as you wrote them, spelling included.
+
+I also logged the previous prompt (the decisions review) and this one in both trackers, as Prompts 50 and 51.
+
+### Decisions I made that you did not specify
+- **The table went in as a new tracker entry (Prompt 51)** at the bottom of the file, split into the same three groups.
+- **The column name "My reason"**, and the other columns reworded from "you" to "the AI" (for example "What the AI chose"), so the file reads correctly as your log.
+- **AGENTS.md rules count as reasons you'd already given**, since you wrote that file.
+- **"Starting lists" has only the county part filled in.** You haven't given a reason for my instrument and genre picks.
+
+---
+
+## Prompt 52 — A specific error message for every mistake
+
+### Exact prompt
+
+````text
+| Login error | Same message for wrong username or wrong password | Separate messages | Doesn't reveal which usernames exist | Low | I am going to change this to have different error messages. Errors need to be understandable for all levels of users. |
+
+I want to change this. I want all error handling messages to be unique to what the error is. 'Username inccorect', 'password too short' etc.
+
+Document this change in the 'changes I made later' section.
+````
+
+### Exact answer
+
+Done. **Every mistake now has its own message**, and login tells you exactly what went wrong. All **109 tests pass**: 102 updated, plus 7 new ones that check the new messages.
+
+**Examples of the new messages**
+
+| Where | Before | Now |
+|---|---|---|
+| Login | "Incorrect username or password." | "No account was found with that username." / "That password is incorrect. Please try again." / "Please enter your username." / "Please enter your password." |
+| Sign-up | "Please fill in a username, email and password." | "Please enter a username." / "Please enter your email address." / "Please enter a password." |
+| Sign-up | "Usernames must be 3-30 characters." | "Your username is too short. It must be at least 3 characters." / "Your username is too long. It can be at most 30 characters." |
+| Sign-up | "Passwords must be at least 8 characters." | "Your password is too short. It must be at least 8 characters." |
+| Sign-up | "Please choose an option from the list." | "Please choose your county." / "That county is not on the list…" / "Please choose your main instrument." / "Please choose a skill level." |
+| Profile | "Years playing must be a whole number from 0 to 80." | "Years playing must be a whole number, for example 5." / "…can't be less than 0." / "…can be at most 80." |
+| New post | "Please give your post a title and a description." | "Please give your post a title." / "Please write a description for your post." / "Your title is too long…" |
+| Comment | "Comments can't be blank and can be at most 1,500 characters." | "Your comment can't be empty." / "Your comment is too long. It can be at most 1,500 characters." |
+
+**What I changed**
+- **[bandfinder/app.py](bandfinder/app.py):**
+  - Small check functions (for username, password, county, age range, instrument, skill level, genres and lengths) run before saving. Each returns the message for the **first** problem it finds.
+  - If the database itself rejects something, each database rule now has its own message too. That covers someone getting past the form.
+  - Generic messages like "Please fill in every required field" are gone.
+- **[bandfinder/tests/test_app.py](bandfinder/tests/test_app.py):** 4 tests updated to the new wording, and 7 new tests: wrong password vs unknown username, username too long, password too short, missing email, county not on the list, negative years playing, comment too long, and missing title vs missing description.
+- **[docs2/data-model.md](docs2/data-model.md):** a new row in "What I changed after testing" (2026-12-01) with your reason, in your words.
+- **[docs2/bandfinder-prompts-tracker.md](docs2/bandfinder-prompts-tracker.md):** your reason is now in the "My reason" column of the "Login error" row in the Prompt 51 table.
+
+The database and its rules are unchanged, and the health check still finds no SQL built from glued-together strings.
+
+**One thing to be aware of:** separate login messages let anyone check whether a username exists on Band Finder, by trying it on the login page. That's the trade-off you chose for clearer messages.
+
+I added this prompt to both trackers as Prompt 52.
+
+### Decisions I made that you did not specify
+- **The exact wording of every message.**
+- **Only the first problem is shown** when a form has several mistakes, not a list of all of them.
+- **Lists are checked before saving**: a county, instrument or genre that isn't on the list gets its own message, instead of the general "choose from the list".
+- **The section is "What I changed after testing"** in `docs2/data-model.md`, which I took to be your "changes I made later" section.
+- **I didn't add this to the "Decisions I have made" table in `AGENTS.md`**, because you didn't ask.
+
+---
+
+## Prompt 53 — Re-add Prompt 52 to the short tracker
+
+### Exact prompt
+
+````text
+re add this prompt into the prompt tracker
+````
+
+### Exact answer
+
+Done. **Prompt 52** (specific error messages) is back in [docs2/bandfinder-prompts-tracker.md](docs2/bandfinder-prompts-tracker.md), at the bottom after Prompt 51.
+
+What happened: I had added it, but you then saved your own edits to that file (your answers in the "My reason" column, such as "Needed updating."). Your save replaced the version that had Prompt 52 in it. I've added it back without touching any of your edits, including your wording on the "Login error" row.
+
+The detailed tracker, `docs2/DETAILED-bandfinder-prompt-tracker.md`, already had Prompt 52, so it didn't need fixing.
+
+I added this prompt to both trackers as Prompt 53.
+
+### Decisions I made that you did not specify
+None.

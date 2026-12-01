@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import author, edited %}
 {% block title %}Posts{% endblock %}
 {% block content %}
 <div class="heading-row">
@@ -14,11 +15,19 @@
       {% endfor %}
     </select>
   </label>
-  <label>Commitment
-    <select name="commitment">
+  <label>Looking for
+    <select name="instrument">
+      <option value="">Any instrument</option>
+      {% for instrument in instruments %}
+        <option value="{{ instrument.id }}" {% if filters.instrument == instrument.id %}selected{% endif %}>{{ instrument.instrument_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Genre
+    <select name="genre">
       <option value="">Any</option>
-      {% for c in commitments %}
-        <option value="{{ c }}" {% if filters.commitment == c %}selected{% endif %}>{{ c|capitalize }}</option>
+      {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if filters.genre == genre.id %}selected{% endif %}>{{ genre.genre_name }}</option>
       {% endfor %}
     </select>
   </label>
@@ -34,11 +43,12 @@
       <li class="card">
         <h2><a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a></h2>
         <p class="meta">
-          by <a href="{{ url_for('user_profile', user_id=p.user_id) }}">{{ p.username }}</a>
-          · {{ p.county_name }} · <span class="tag">{{ p.commitment }}</span>
-          · {{ p.created_at[:16] }} UTC
+          by {{ author(p.user_id, p.username, p.is_admin) }}
+          · {{ p.county_name }}
+          · {{ p.created_at[:16] }} UTC{{ edited(p.updated_at) }}
           · {{ p.comment_count }} comment{{ '' if p.comment_count == 1 else 's' }}
         </p>
+        <p><strong>Looking for:</strong> {{ p.instruments }}{% if p.genres %} · <strong>Genres:</strong> {{ p.genres }}{% endif %}</p>
         <p>{{ p.description|truncate(200) }}</p>
       </li>
     {% endfor %}

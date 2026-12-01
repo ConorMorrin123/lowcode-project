@@ -14,7 +14,7 @@
         <a href="{{ url_for('posts_list') }}">Posts</a>
         <a href="{{ url_for('musicians') }}">Musicians</a>
         <a href="{{ url_for('post_new') }}">New post</a>
-        <a href="{{ url_for('user_profile', user_id=g.user['id']) }}">{{ g.user['username'] }}</a>
+        <a href="{{ url_for('user_profile', user_id=g.user['id']) }}">{{ g.user['username'] }}{% if g.user['is_admin'] %} (admin){% endif %}</a>
         <form class="inline" method="post" action="{{ url_for('logout') }}">
           <button type="submit" class="link-button">Log out</button>
         </form>

@@ -153,3 +153,25 @@ form.inline { display: inline; }
   .musician, .profile { flex-direction: column; }
   .hero h1 { font-size: 1.7rem; }
 }
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+}
+legend { font-weight: 600; font-size: 0.95rem; padding: 0 0.3rem; }
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.3rem 1rem;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+}
+label.check input { width: auto; }
+
+.admin { color: var(--accent-dark); font-weight: 600; font-size: 0.85em; }

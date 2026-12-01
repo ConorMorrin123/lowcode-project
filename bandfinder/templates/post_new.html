@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% from "_macros.html" import checkboxes %}
 {% block title %}New post{% endblock %}
 {% block content %}
 <h1>New post</h1>
 <form method="post" action="{{ url_for('post_create') }}" class="card form">
-  <label>Title
+  <label>Title (up to 200 characters)
     <input name="title" maxlength="200" required value="{{ form.get('title', '') }}" placeholder="e.g. Drummer wanted for indie band">
   </label>
-  <label>Description
-    <textarea name="description" rows="6" required>{{ form.get('description', '') }}</textarea>
+  <label>Description (up to 5,000 characters)
+    <textarea name="description" rows="6" maxlength="5000" required>{{ form.get('description', '') }}</textarea>
   </label>
   <label>County
     <select name="county_id" required>
@@ -17,13 +18,14 @@
       {% endfor %}
     </select>
   </label>
-  <label>Commitment
-    <select name="commitment" required>
-      {% for c in commitments %}
-        <option value="{{ c }}" {% if form.get('commitment') == c %}selected{% endif %}>{{ c|capitalize }}</option>
-      {% endfor %}
-    </select>
-  </label>
+  <fieldset>
+    <legend>Instruments you are looking for (choose at least one)</legend>
+    {{ checkboxes('instrument_ids', instruments, 'instrument_name', selected_instruments) }}
+  </fieldset>
+  <fieldset>
+    <legend>Genres (optional)</legend>
+    {{ checkboxes('genre_ids', genres, 'genre_name', selected_genres) }}
+  </fieldset>
   <button type="submit">Publish post</button>
 </form>
 {% endblock %}

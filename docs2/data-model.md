@@ -32,7 +32,7 @@ The four "linking" tables (user_instrument, user_genre, post_instrument, post_ge
 | Field | Type | Required? | Rules (constraints) | Example |
 |---|---|---|---|---|
 | id | INTEGER | yes | PRIMARY KEY | 1 |
-| username | TEXT | yes | NOT NULL, UNIQUE (upper/lower case count as the same), CHECK 3–30 characters | drummer_dave |
+| username | TEXT | yes | NOT NULL, UNIQUE (upper/lower case count as the same), CHECK 3–30 characters, one word with no spaces | drummer_dave |
 | email | TEXT | yes | NOT NULL, UNIQUE (upper/lower case count as the same) | dave@example.com |
 | password_hash | TEXT | yes | NOT NULL. The password is stored scrambled, never as plain text | (scrambled text) |
 | is_admin | INTEGER | yes | NOT NULL, CHECK 0 (no) or 1 (yes), default 0. Admins show "(admin)" beside their username | 0 |
@@ -96,7 +96,6 @@ UNIQUE (user_id, genre_id): a user can pick each genre only once.
 | title | TEXT | yes | NOT NULL, CHECK 1–200 characters | Drummer wanted for indie band |
 | description | TEXT | yes | NOT NULL, CHECK up to 5,000 characters, not blank | We gig around Dublin most weekends… |
 | county_id | INTEGER | yes | NOT NULL, FOREIGN KEY to county(id) | 10 |
-| commitment | TEXT | no | CHECK one of `casual`, `serious` | casual |
 | created_at | TEXT | yes | NOT NULL, filled in automatically with the date and time (`YYYY-MM-DD HH:MM:SS`) | 2026-11-30 14:05:00 |
 | updated_at | TEXT | no | empty until the post is edited, then the date and time of the last edit, shown as "(edited)" | 2026-11-30 16:20:00 |
 
@@ -189,7 +188,7 @@ erDiagram
 
     USER {
         int id PK
-        text username "UNIQUE, 3-30"
+        text username "UNIQUE, 3-30, no spaces"
         text email "UNIQUE"
         text password_hash
         int is_admin "0 or 1"
@@ -229,7 +228,6 @@ erDiagram
         text title "1-200"
         text description "up to 5000"
         int county_id FK
-        text commitment "casual | serious, optional"
         text created_at
         text updated_at "optional"
     }
@@ -253,6 +251,25 @@ erDiagram
     }
 ```
 
+## Health check review (`tools/check_db.py`)
+
+My answers to the warnings (⚠) from the health check on `bandfinder2.db`, 2026-12-01. No changes to the database were needed.
+
+| Table | Warning | My answer |
+|---|---|---|
+| comment | No UNIQUE rule | Each row does not have to be unique. |
+| comment | `post_id` → post ON DELETE CASCADE | Yes, deleting a post should delete its comments. The comments would be useless without context. |
+| county | No CHECK rule | The county option is from a fixed list. |
+| genre | No CHECK rule | There is a fixed list of genres but admins can add or remove different genres. |
+| instrument | No CHECK rule | Same again, there is a fixed list of instruments but admins can add or remove different instruments. |
+| post | No UNIQUE rule | Title and description can be duplicate. That is up to the user creating the post. |
+| post_genre | No CHECK rule | Genres can be added/removed by admin so it's not fixed. Genre is optional for the user to choose in their post, they could be looking for an overall instrument player. Filters are only there to narrow your search. |
+| post_genre | `post_id` → post ON DELETE CASCADE | Yes, post genres should be deleted after a post is deleted. Having loose genres could affect other users' search results. |
+| post_instrument | No CHECK rule | The same principles as the genres table apply. |
+| post_instrument | `post_id` → post ON DELETE CASCADE | The same principles as the genres table apply: post instruments should be deleted after a post is deleted. |
+| user_genre | `user_id` → user ON DELETE CASCADE | Yes, my decision. See the delete rules table above. |
+| user_instrument | `user_id` → user ON DELETE CASCADE | Yes, my decision. See the delete rules table above. |
+
 ## What I changed after testing
 
 Fill this in as you go. It is great material for the "design decisions" section of your CA2 write-up.
@@ -260,3 +277,6 @@ Fill this in as you go. It is great material for the "design decisions" section 
 | Date | What I changed | Why (what testing showed me) |
 |---|---|---|
 | 2026-11-30 | Removed the `commitment` field from the **user** table (`schema2/002_remove_user_commitment.sql`). Posts still have their own `commitment` field. | I dont think this information is necessary. People can give false hope to other users about their commitment. Everyone would enter that they are serious rather than casual. |
+| 2026-12-01 | Usernames must be one word with no spaces, for example `john_doe` (`schema2/004_username_no_spaces.sql`). The test account "John Doe" and its post were deleted first. | When testing, I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. |
+| 2026-12-01 | Removed the `commitment` field from the **post** table as well (`schema2/005_remove_post_commitment.sql`). The post form, the posts filter and the post pages no longer show it. | I asked before to remove the commitment field. It got changed in the profile section but when you are creating a post it is still there. Same reason as before: people can give false hope to other users about their commitment. |
+| 2026-12-01 | Every error message is now specific to the mistake, for example 'No account was found with that username.', 'That password is incorrect.', 'Your password is too short. It must be at least 8 characters.' and 'Your username is too long. It can be at most 30 characters.' Login no longer uses one shared 'Incorrect username or password' message. (App change in `bandfinder/app.py`; the database rules are unchanged.) | I am going to change this to have different error messages. Errors need to be understandable for all levels of users. I want all error handling messages to be unique to what the error is. |

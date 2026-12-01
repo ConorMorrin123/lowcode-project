@@ -1,6 +1,6 @@
 # Prompt 02: Generate the schema from my data model
 
-**When:** Lab 1, after you have corrected and committed `docs/data-model.md`. **Writes code?** One SQL file only.
+**When:** Lab 1, after you have corrected and committed `docs2/data-model.md`. **Writes code?** One SQL file only.
 
 ## Why this prompt is shaped like this
 
@@ -9,13 +9,13 @@
 ## The prompt
 
 ```text
-Read docs/data-model.md and AGENTS.md.
+Read docs2/data-model.md and AGENTS.md.
 
-Create ONE file, schema/001_initial.sql, that builds exactly the tables, fields and rules in
-docs/data-model.md, using SQLite syntax.
+Create ONE file, schema2/001_initial.sql, that builds exactly the tables, fields and rules in
+docs2/data-model.md, using SQLite syntax.
 - Do not change any other file.
 - Do not add tables or fields I did not list.
-- Use the delete rule I wrote in docs/data-model.md. If it is missing, STOP and ask me.
+- Use the delete rule I wrote in docs2/data-model.md. If it is missing, STOP and ask me.
 - Store dates as TEXT in YYYY-MM-DD form.
 - Put a short comment on each line that has a rule (NOT NULL, UNIQUE, CHECK, REFERENCES).
 

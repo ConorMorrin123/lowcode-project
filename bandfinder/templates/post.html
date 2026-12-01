@@ -1,15 +1,18 @@
 {% extends "base.html" %}
+{% from "_macros.html" import author, edited %}
 {% block title %}{{ post.title }}{% endblock %}
 {% block content %}
 <article class="card">
   <h1>{{ post.title }}</h1>
   <p class="meta">
-    by <a href="{{ url_for('user_profile', user_id=post.user_id) }}">{{ post.username }}</a>
-    · {{ post.county_name }} · <span class="tag">{{ post.commitment }}</span>
-    · {{ post.created_at[:16] }} UTC
+    by {{ author(post.user_id, post.username, post.is_admin) }}
+    · {{ post.county_name }}
+    · {{ post.created_at[:16] }} UTC{{ edited(post.updated_at) }}
   </p>
+  <p><strong>Looking for:</strong> {{ post.instruments }}</p>
+  {% if post.genres %}<p><strong>Genres:</strong> {{ post.genres }}</p>{% endif %}
   <p class="bio">{{ post.description }}</p>
-  {% if g.user['id'] == post.user_id %}
+  {% if post.user_id and g.user['id'] == post.user_id %}
     <form method="post" action="{{ url_for('post_delete', post_id=post.id) }}">
       <button type="submit" class="danger">Delete post</button>
     </form>
@@ -21,7 +24,7 @@
   <ul class="list">
     {% for c in comments %}
       <li class="card comment">
-        <p class="meta"><a href="{{ url_for('user_profile', user_id=c.user_id) }}">{{ c.username }}</a> · {{ c.created_at[:16] }} UTC</p>
+        <p class="meta">{{ author(c.user_id, c.username, c.is_admin) }} · {{ c.created_at[:16] }} UTC{{ edited(c.updated_at) }}</p>
         <p class="bio">{{ c.body }}</p>
       </li>
     {% endfor %}
@@ -31,8 +34,8 @@
 {% endif %}
 
 <form method="post" action="{{ url_for('comment_add', post_id=post.id) }}" class="card form">
-  <label>Add a comment
-    <textarea name="body" rows="3" required>{{ body }}</textarea>
+  <label>Add a comment (up to 1,500 characters)
+    <textarea name="body" rows="3" maxlength="1500" required>{{ body }}</textarea>
   </label>
   <button type="submit">Comment</button>
 </form>

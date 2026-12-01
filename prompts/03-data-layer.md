@@ -9,7 +9,7 @@ This is the prompt most likely to go wrong, because the agent is now editing you
 ## The prompt
 
 ```text
-Read AGENTS.md, docs/data-model.md and schema/001_initial.sql. Then look at how my app
+Read AGENTS.md, docs2/data-model.md and schema2/001_initial.sql. Then look at how my app
 currently stores its data: [NAME THE FILE, e.g. app.py, and how it stores data now, e.g.
 "a Python list called tasks" or "I don't know, please find it and tell me before changing it"].
 

@@ -14,13 +14,9 @@ Copy everything in the box. Replace the [PLACEHOLDERS] first.
 You are helping me design the data model for my app. I am not a professional developer.
 Read AGENTS.md first.
 
-My app: A private app for small music-loving groups, such as friends, a university society or a workplace
-listening club. It replaces the usual group-chat chaos of "what should we listen to this week?" with a
-structured weekly cycle: members propose albums, an admin approves them, the club votes, and the
-winner becomes the album of the week. Everyone then rates and reviews it. Each club's data is
-visible only to its own members.
+My app:  I struggle to find bandmates to play with. I find current online webpages like Boards.ie and BandMix are outdated. I want to create a webpage where a user can create a profile with information about what they play, their playing level and what their location is, genre, dedication etc. I want the user to be able to post on a forum to help them find similar players. I also want many different filter options to narrow down their search and find simialr players with location, expirenece, genre etc
 
-My paper sketch has these things in it: User, Membership, Club, Vote, Review, Proposal, Album
+My paper sketch has these things in it: User, County, Instrument, Genre, Post, Comment
 
 Interview me about my data. Rules:
 - Ask ONE question at a time and wait for my answer.

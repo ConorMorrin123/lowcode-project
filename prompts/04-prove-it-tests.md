@@ -9,7 +9,7 @@ A constraint you have not tested is a constraint you are hoping for. **Specifici
 ## The prompt
 
 ```text
-Read AGENTS.md, docs/data-model.md, schema/ and db.py.
+Read AGENTS.md, docs2/data-model.md, schema2/ and db.py.
 
 Write tests in tests/test_constraints.py using Python's built-in unittest (they must also run
 with pytest). Each test must create a fresh temporary database by running the files in

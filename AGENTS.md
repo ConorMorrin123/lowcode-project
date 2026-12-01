@@ -27,6 +27,8 @@ This file tells any AI coding agent (Cursor, GitHub Copilot, Gemini CLI, Claude 
 | Deleting a User that has Instruments and Genres picks | CASCADE | If they were kept, other users searchs with their instruments and genres would count non-existant user posts. It would cause misinformation and confusion. |
 | Deleted Posts that still have the instruments adn genre tags active | CASCADE | These tags are only for that specific posts. If the tags were not deleted, some users searches would lead to nowhere. |
 | Admin deletes a county | RESTRICT | If an admin deleted a county, it would cause all of those countys users posts to be deleted. They would not be happy about that.  |
+| Commitment (casual / serious) on profiles and posts | Removed from the user table (`schema2/002_remove_user_commitment.sql`) and the post table (`schema2/005_remove_post_commitment.sql`). | I dont think this information is necessary. People can give false hope to other users about their commitment. Everyone would enter that they are serious rather than casual. |
+| Usernames with spaces | Not allowed: one word only, e.g. `john_doe` (`schema2/004_username_no_spaces.sql`) | When testing, I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. |
 
 ## Technology
 

@@ -1,0 +1,78 @@
+erDiagram
+    COUNTY ||--o{ USER : "home of (RESTRICT)"
+    COUNTY ||--o{ POST : "location of (RESTRICT)"
+    USER |o--o{ POST : "writes (SET NULL)"
+    USER |o--o{ COMMENT : "writes (SET NULL)"
+    POST ||--o{ COMMENT : "has (CASCADE)"
+    USER ||--o{ USER_INSTRUMENT : "plays (CASCADE)"
+    INSTRUMENT ||--o{ USER_INSTRUMENT : "played by (RESTRICT)"
+    USER ||--o{ USER_GENRE : "likes (CASCADE)"
+    GENRE ||--o{ USER_GENRE : "liked by (RESTRICT)"
+    POST ||--o{ POST_INSTRUMENT : "wants (CASCADE)"
+    INSTRUMENT ||--o{ POST_INSTRUMENT : "wanted in (RESTRICT)"
+    POST ||--o{ POST_GENRE : "tagged (CASCADE)"
+    GENRE ||--o{ POST_GENRE : "tags (RESTRICT)"
+
+    USER {
+        int id PK
+        text username "UNIQUE, 3-30, no spaces"
+        text email "UNIQUE"
+        text password_hash
+        int is_admin "0 or 1"
+        int county_id FK
+        text age_range "18-25 | 26-35 | 36-45 | 46+"
+        int years_playing "0-80, optional"
+        text bio "up to 1000, optional"
+        text photo "optional"
+        text influences "up to 500, optional"
+    }
+    COUNTY {
+        int id PK
+        text county_name "UNIQUE"
+    }
+    INSTRUMENT {
+        int id PK
+        text instrument_name "UNIQUE"
+    }
+    GENRE {
+        int id PK
+        text genre_name "UNIQUE"
+    }
+    USER_INSTRUMENT {
+        int id PK
+        int user_id FK
+        int instrument_id FK
+        text skill_level "beginner | intermediate | advanced | professional"
+    }
+    USER_GENRE {
+        int id PK
+        int user_id FK
+        int genre_id FK
+    }
+    POST {
+        int id PK
+        int user_id FK "empty if user deleted"
+        text title "1-200"
+        text description "up to 5000"
+        int county_id FK
+        text created_at
+        text updated_at "optional"
+    }
+    POST_INSTRUMENT {
+        int id PK
+        int post_id FK
+        int instrument_id FK
+    }
+    POST_GENRE {
+        int id PK
+        int post_id FK
+        int genre_id FK
+    }
+    COMMENT {
+        int id PK
+        int post_id FK
+        int user_id FK "empty if user deleted"
+        text body "up to 1500"
+        text created_at
+        text updated_at "optional"
+    }

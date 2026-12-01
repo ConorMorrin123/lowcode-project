@@ -2356,3 +2356,45 @@ I added this prompt to both trackers as Prompt 53.
 
 ### Decisions I made that you did not specify
 None.
+
+---
+
+(The prompts asking "What are my delete rules I choose" and asking for them as short bullet points were not tracked, because I asked for them not to be.)
+
+---
+
+## Prompt 54 — Mermaid ERD image
+
+### Exact prompt
+
+````text
+Can track this prompt and answer.
+
+Create a Mermaid diagram and store the image in Screenshots/ folder.
+````
+
+### Exact answer
+
+Done. The diagram is saved in **`docs2/Screenshots/`** as three files:
+
+- **[bandfinder-erd.png](docs2/Screenshots/bandfinder-erd.png):** the image, ready for your write-up.
+- **[bandfinder-erd.svg](docs2/Screenshots/bandfinder-erd.svg):** the same image, but it stays sharp when you zoom in.
+- **[bandfinder-erd.mmd](docs2/Screenshots/bandfinder-erd.mmd):** the Mermaid text behind it, so you can edit it later (for example at https://mermaid.live).
+
+**What it shows:** your current Band Finder database, with all 10 tables, their fields and rules (UNIQUE, 3–30 with no spaces, 18+ age ranges, length limits). Each line between tables is labelled with **what it means and its delete rule**:
+- **CASCADE**: user → instrument/genre picks; post → comments, instruments wanted, genre tags
+- **SET NULL**: user → posts and comments ("deleted user")
+- **RESTRICT**: county → users and posts; instrument and genre → everything that uses them
+
+It matches the database after all five migrations, so commitment is gone from both user and post.
+
+**How I made it:** there's no Mermaid tool installed on your computer, so I drew it in the built-in browser using the Mermaid library from the internet. Only the library was downloaded; none of your project data was sent anywhere. The temporary files I used for this are removed.
+
+I added this prompt to both trackers as Prompt 54.
+
+### Decisions I made that you did not specify
+- **An ERD of the whole database** with the delete rules on the lines, since we'd just been looking at your delete rules.
+- **The folder `docs2/Screenshots/`**, since that's the existing Screenshots folder.
+- **The file names**, `bandfinder-erd.*`.
+- **Saved as PNG, plus an SVG and the `.mmd` source.**
+- **The PNG is drawn at double size** (4740 × 3204 pixels), so it stays readable in a document.

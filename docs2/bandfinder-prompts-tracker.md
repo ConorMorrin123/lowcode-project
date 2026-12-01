@@ -463,3 +463,11 @@ Each database rule also got its own message, in case the database itself rejects
 **Prompt:** "re add this prompt into the prompt tracker"
 
 **Answer summary:** The Prompt 52 entry was missing from this file, because the user's own edits to the decisions table were saved over it. The assistant added Prompt 52 back above this entry, without touching the user's edits (for example their "My reason" answers). The detailed tracker already had Prompt 52.
+
+(The prompts asking "What are my delete rules I choose" and asking for them as short bullet points were not tracked, because the user asked for them not to be.)
+
+## Prompt 54 — Mermaid ERD image
+
+**Prompt:** "Can track this prompt and answer. Create a Mermaid diagram and store the image in Screenshots/ folder."
+
+**Answer summary:** The assistant made a Mermaid ERD of the current Band Finder database (all 10 tables, their fields and rules), with each relationship labelled with its delete rule (CASCADE, SET NULL or RESTRICT). It saved three files in `docs2/Screenshots/`: `bandfinder-erd.png` (the image), `bandfinder-erd.svg` (a sharp version that can be zoomed) and `bandfinder-erd.mmd` (the Mermaid text, for editing). There's no Mermaid tool installed, so it drew the image in the built-in browser using the Mermaid library from the internet; only the diagram's library was downloaded, and no project data was sent out. The temporary render files were removed afterwards.

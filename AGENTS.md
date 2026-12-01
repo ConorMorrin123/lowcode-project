@@ -4,26 +4,31 @@ This file tells any AI coding agent (Cursor, GitHub Copilot, Gemini CLI, Claude 
 
 ## About this project (the student fills this in)
 
-- **What the app does, in one or two sentences:** A private app for small music-loving groups, such as friends, a university society or a workplace
-listening club. It replaces the usual group-chat chaos of "what should we listen to this week?" with a
-structured weekly cycle: members propose albums, an admin approves them, the club votes, and the
-winner becomes the album of the week. Everyone then rates and reviews it. Each club's data is
-visible only to its own members.
-- **The main things (entities) the app stores:** User, members, clubs, album, vote, review, proposal.
-- **How they connect:** User can have many memberships, admin memberships or not. A member can join many clubs. a member can vote on an album or many albums. A user can propose an album. A admin member can approve or not approve a album proposal. A member can review an a album after it has be approved.
+- **What the app does, in one or two sentences:** I struggle to find bandmates to play with. I find current online webpages like Boards.ie and BandMix are outdated. I want to create a webpage where a user can create a profile with information about what they play, their playing level and what their location is etc. I want the user to be able to post on a forum to help them find similar players. I also want many different filter options to narrow down their search and find simialr players with location, expirenece, genre etc.
+
+- **The main things (entities) the app stores:** [FOR EXAMPLE: user, instrument, county, playing_level, posts, comments]
+
+- **How they connect:** [FOR EXAMPLE: 
+- User can have one many instruments
+- User can only hav 1 playing level
+- User can only be from one county
+- User can only have 1 language
+- User can have one to many posts
+- User can have one to many comments]
+
 - **The full data model lives in:** `docs/data-model.md`. Treat it as the source of truth. If the code and that file disagree, stop and ask me.
 
-### Decisions I have made 
+### Decisions I have made (the student fills this in, and keeps it up to date)
 
 | Decision | What I chose | Why |
 |---|---|---|
-
-| Deleting a Club that still has Users/Members | [ CASCADE ] | Once a club is deleted all records should be deleted as users data is under the club, username, passwords, records etc. Its good for privacy. |
-
-| If a User leaves a club | SET NULL | If a user leaves a club their records should stay as their records provide a history of the club. |
-
-| What happens when a user is deleted? Whta happens to  its membership? | CASCADE | If a users account is deleted then the membership has no link. That is why I think it should be deleted.  |
-| User data after leaving club | PERSISTANT | I think a users activity in teh club should be kept. |
+| Deleting a [PARENT] that still has [CHILDREN] | [RESTRICT / CASCADE / SET NULL] | [YOUR REASON IN PLAIN ENGLISH] |
+| Deleting a User that still has Posts and Comments | SET NULL | If posts and commetns were deleted it would upset the other users who have interacted with their post/comments. Replys in a thread for 'Drummers Wanted' would make no sense. |
+| Deleting a User that has Instruments and Genres picks | CASCADE | If they were kept, other users searchs with their instruments and genres would count non-existant user posts. It would cause misinformation and confusion. |
+| Deleted Posts that still have the instruments adn genre tags active | CASCADE | These tags are only for that specific posts. If the tags were not deleted, some users searches would lead to nowhere. |
+| Admin deletes a county | RESTRICT | If an admin deleted a county, it would cause all of those countys users posts to be deleted. They would not be happy about that.  |
+| Commitment (casual / serious) on profiles and posts | Removed from the user table (`schema2/002_remove_user_commitment.sql`) and the post table (`schema2/005_remove_post_commitment.sql`). | I dont think this information is necessary. People can give false hope to other users about their commitment. Everyone would enter that they are serious rather than casual. |
+| Usernames with spaces | Not allowed: one word only, e.g. `john_doe` (`schema2/004_username_no_spaces.sql`) | When testing, I created a user with the username 'John Doe'. I think usernames should be one string words, no blank spaces should be included. |
 
 ## Technology
 

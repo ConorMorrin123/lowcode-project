@@ -1,10 +1,16 @@
 {% extends "base.html" %}
+{% from "_macros.html" import author %}
 {% block title %}Musicians{% endblock %}
 {% block content %}
 <h1>Musicians</h1>
 <form method="get" class="card filters">
   <label>Instrument
-    <input name="instrument" value="{{ filters.instrument or '' }}" placeholder="e.g. guitar">
+    <select name="instrument">
+      <option value="">Any</option>
+      {% for instrument in instruments %}
+        <option value="{{ instrument.id }}" {% if filters.instrument == instrument.id %}selected{% endif %}>{{ instrument.instrument_name }}</option>
+      {% endfor %}
+    </select>
   </label>
   <label>Skill level
     <select name="skill">
@@ -38,14 +44,6 @@
       {% endfor %}
     </select>
   </label>
-  <label>Commitment
-    <select name="commitment">
-      <option value="">Any</option>
-      {% for c in commitments %}
-        <option value="{{ c }}" {% if filters.commitment == c %}selected{% endif %}>{{ c|capitalize }}</option>
-      {% endfor %}
-    </select>
-  </label>
   <div class="filter-actions">
     <button type="submit">Filter</button>
     <a href="{{ url_for('musicians') }}">Clear</a>
@@ -62,14 +60,13 @@
           <div class="avatar placeholder" aria-hidden="true">{{ m.username[0]|upper }}</div>
         {% endif %}
         <div>
-          <h2><a href="{{ url_for('user_profile', user_id=m.id) }}">{{ m.username }}</a></h2>
+          <h2>{{ author(m.id, m.username, m.is_admin) }}</h2>
           <p class="meta">
-            {{ m.county_name or 'County not set' }}
-            {% if m.genre_name %} · {{ m.genre_name }}{% endif %}
-            {% if m.age_range %} · {{ m.age_range }}{% endif %}
-            {% if m.commitment %} · <span class="tag">{{ m.commitment }}</span>{% endif %}
+            {{ m.county_name }} · {{ m.age_range }}
+            {% if m.years_playing is not none %} · {{ m.years_playing }} years playing{% endif %}
           </p>
-          <p>{{ m.instruments or 'No instruments listed yet.' }}</p>
+          <p><strong>Plays:</strong> {{ m.instruments or 'No instruments listed yet.' }}</p>
+          <p><strong>Genres:</strong> {{ m.genres or 'None chosen yet.' }}</p>
         </div>
       </li>
     {% endfor %}

@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "_macros.html" import checkboxes %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
 <h1>Sign up</h1>
+<p>Band Finder is for musicians aged 18 and over.</p>
 <form method="post" class="card form">
-  <label>Username (3–30 characters)
-    <input name="username" minlength="3" maxlength="30" required value="{{ form.get('username', '') }}">
+  <label>Username (3–30 characters, one word with no spaces, e.g. john_doe)
+    <input name="username" minlength="3" maxlength="30" pattern="\S+" title="One word, with no spaces" required value="{{ form.get('username', '') }}">
   </label>
   <label>Email
     <input name="email" type="email" required value="{{ form.get('email', '') }}">
@@ -12,6 +14,43 @@
   <label>Password (at least 8 characters)
     <input name="password" type="password" minlength="8" required>
   </label>
+  <label>County
+    <select name="county_id" required>
+      <option value="">Choose your county</option>
+      {% for county in counties %}
+        <option value="{{ county.id }}" {% if form.get('county_id') == county.id|string %}selected{% endif %}>{{ county.county_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Age range
+    <select name="age_range" required>
+      <option value="">Choose your age range</option>
+      {% for age in age_ranges %}
+        <option value="{{ age }}" {% if form.get('age_range') == age %}selected{% endif %}>{{ age }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="form row">
+    <label>Your main instrument (you can add more later)
+      <select name="instrument_id" required>
+        <option value="">Choose an instrument</option>
+        {% for instrument in instruments %}
+          <option value="{{ instrument.id }}" {% if form.get('instrument_id') == instrument.id|string %}selected{% endif %}>{{ instrument.instrument_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Your level
+      <select name="skill_level" required>
+        {% for level in skill_levels %}
+          <option value="{{ level }}" {% if form.get('skill_level') == level %}selected{% endif %}>{{ level|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <fieldset>
+    <legend>Genres you play (choose at least one)</legend>
+    {{ checkboxes('genre_ids', genres, 'genre_name', selected_genres) }}
+  </fieldset>
   <button type="submit">Create account</button>
 </form>
 <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>

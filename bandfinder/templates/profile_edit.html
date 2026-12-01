@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "_macros.html" import checkboxes %}
 {% block title %}Edit profile{% endblock %}
 {% block content %}
 <h1>Edit your profile</h1>
 <form method="post" enctype="multipart/form-data" class="card form">
-  <label>Bio
-    <textarea name="bio" rows="4">{{ form['bio'] or '' }}</textarea>
+  <label>Bio (up to 1,000 characters)
+    <textarea name="bio" rows="4" maxlength="1000">{{ form['bio'] or '' }}</textarea>
   </label>
   <label>Profile photo (PNG, JPG, GIF or WEBP, up to 2 MB)
     <input type="file" name="photo" accept="image/png,image/jpeg,image/gif,image/webp">
@@ -12,69 +13,56 @@
   {% if user.photo %}
     <img class="avatar" src="{{ url_for('static', filename='uploads/' ~ user.photo) }}" alt="Your current photo">
   {% endif %}
-  <label>Main genre
-    <select name="genre_id">
-      <option value="">Not set</option>
-      {% for genre in genres %}
-        <option value="{{ genre.id }}" {% if form['genre_id']|string == genre.id|string %}selected{% endif %}>{{ genre.genre_name }}</option>
-      {% endfor %}
-    </select>
-  </label>
   <label>County
-    <select name="county_id">
-      <option value="">Not set</option>
+    <select name="county_id" required>
       {% for county in counties %}
         <option value="{{ county.id }}" {% if form['county_id']|string == county.id|string %}selected{% endif %}>{{ county.county_name }}</option>
       {% endfor %}
     </select>
   </label>
   <label>Age range
-    <select name="age_range">
-      <option value="">Not set</option>
+    <select name="age_range" required>
       {% for age in age_ranges %}
         <option value="{{ age }}" {% if form['age_range'] == age %}selected{% endif %}>{{ age }}</option>
       {% endfor %}
     </select>
   </label>
-  <label>Years playing
-    <input type="number" name="years_playing" min="0" value="{{ form['years_playing'] if form['years_playing'] is not none else '' }}">
+  <label>Years playing (0–80)
+    <input type="number" name="years_playing" min="0" max="80" value="{{ form['years_playing'] if form['years_playing'] is not none else '' }}">
   </label>
-  <label>Influences
-    <input name="influences" placeholder="e.g. Radiohead, The Cure" value="{{ form['influences'] or '' }}">
+  <label>Influences (up to 500 characters)
+    <input name="influences" maxlength="500" placeholder="e.g. Radiohead, The Cure" value="{{ form['influences'] or '' }}">
   </label>
-  <label>Commitment
-    <select name="commitment">
-      <option value="">Not set</option>
-      {% for c in commitments %}
-        <option value="{{ c }}" {% if form['commitment'] == c %}selected{% endif %}>{{ c|capitalize }}</option>
-      {% endfor %}
-    </select>
-  </label>
+  <fieldset>
+    <legend>Genres you play (choose at least one)</legend>
+    {{ checkboxes('genre_ids', genres, 'genre_name', selected_genres) }}
+  </fieldset>
   <button type="submit">Save profile</button>
 </form>
 
 <h2>Your instruments</h2>
-{% if instruments %}
-  <ul class="instruments">
-    {% for i in instruments %}
-      <li>
-        <strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.instrument_skill_level }}</span>
-        <form class="inline" method="post" action="{{ url_for('instrument_delete', instrument_id=i.id) }}">
-          <button type="submit" class="link-button danger">Remove</button>
-        </form>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>You have not added any instruments yet.</p>
-{% endif %}
+<ul class="instruments">
+  {% for i in my_instruments %}
+    <li>
+      <strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.skill_level }}</span>
+      <form class="inline" method="post" action="{{ url_for('instrument_delete', instrument_id=i.id) }}">
+        <button type="submit" class="link-button danger">Remove</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
 
 <form method="post" action="{{ url_for('instrument_add') }}" class="card form row">
   <label>Instrument
-    <input name="instrument_name" required placeholder="e.g. Bass guitar">
+    <select name="instrument_id" required>
+      <option value="">Choose an instrument</option>
+      {% for instrument in instruments %}
+        <option value="{{ instrument.id }}">{{ instrument.instrument_name }}</option>
+      {% endfor %}
+    </select>
   </label>
   <label>Skill level
-    <select name="instrument_skill_level" required>
+    <select name="skill_level" required>
       {% for level in skill_levels %}
         <option value="{{ level }}">{{ level|capitalize }}</option>
       {% endfor %}

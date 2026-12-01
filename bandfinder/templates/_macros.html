@@ -1,0 +1,23 @@
+{# Shows who wrote something: a link to their profile, "(admin)" for admins,
+   or "deleted user" when the account has been deleted. #}
+{% macro author(user_id, username, is_admin) -%}
+  {%- if user_id -%}
+    <a href="{{ url_for('user_profile', user_id=user_id) }}">{{ username }}</a>{% if is_admin %} <span class="admin">(admin)</span>{% endif %}
+  {%- else -%}
+    <em>deleted user</em>
+  {%- endif -%}
+{%- endmacro %}
+
+{# Shows "(edited)" when something has been changed after it was posted. #}
+{% macro edited(updated_at) -%}
+  {%- if updated_at %} · <span class="meta" title="Edited {{ updated_at[:16] }} UTC">(edited)</span>{% endif -%}
+{%- endmacro %}
+
+{# A group of checkboxes, one per row in `items`. #}
+{% macro checkboxes(name, items, label_field, selected) -%}
+  <div class="checkbox-grid">
+    {% for item in items %}
+      <label class="check"><input type="checkbox" name="{{ name }}" value="{{ item.id }}" {% if item.id in selected %}checked{% endif %}> {{ item[label_field] }}</label>
+    {% endfor %}
+  </div>
+{%- endmacro %}

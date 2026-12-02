@@ -1,12 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Welcome{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Find musicians at your level, near you.</h1>
-  <p>Build a profile that shows what you play and how well, then post or browse to find people for a jam, a covers band or something serious.</p>
-  <p>
-    <a class="button" href="{{ url_for('register') }}">Create a profile</a>
-    <a class="button secondary" href="{{ url_for('login') }}">Log in</a>
-  </p>
+<section class="overflow-hidden rounded-2xl bg-gradient-to-br from-green-700 via-emerald-900 to-emerald-950 px-6 py-16 sm:px-12 sm:py-24" aria-labelledby="hero-heading">
+  <p class="mb-3 text-sm font-bold uppercase tracking-widest text-green-200">For musicians in Ireland</p>
+  <h1 id="hero-heading" class="max-w-2xl text-4xl font-black leading-tight text-[#fff] sm:text-6xl">Find musicians at your level, near you.</h1>
+  <p class="mt-5 max-w-xl text-lg text-[#f5f5f5]">Build a profile that shows what you play and how well, then post on the forum or browse musicians to find people for a jam, a covers band or something serious.</p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a class="btn-primary" href="{{ url_for('register') }}">Create a profile</a>
+    <a class="btn-secondary !border-[#d4d4d4] !text-[#fff]" href="{{ url_for('login') }}">Log in</a>
+  </div>
+</section>
+
+<section class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="How it works">
+  <article class="card">
+    <h2 class="text-lg font-bold text-white">Show your level</h2>
+    <p class="mt-2 text-neutral-300">List every instrument you play with an honest skill level, from beginner to professional.</p>
+  </article>
+  <article class="card">
+    <h2 class="text-lg font-bold text-white">Find your people</h2>
+    <p class="mt-2 text-neutral-300">Filter by instrument, level, genre, county and age range to find players who match.</p>
+  </article>
 </section>
 {% endblock %}

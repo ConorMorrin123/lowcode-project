@@ -1,6 +1,7 @@
 """Tests that use the web pages the way a visitor would."""
 import io
 import os
+import re
 import tempfile
 import unittest
 
@@ -25,6 +26,10 @@ class AppTestCase(unittest.TestCase):
     def tearDown(self):
         self.uploads.cleanup()
         self.folder.cleanup()
+
+    def text(self, response):
+        """The page without HTML tags, so messages with bold words can be checked as plain text."""
+        return re.sub(rb"<[^>]+>", b"", response.data)
 
     def query(self, sql, params=()):
         conn = db.get_connection()
@@ -73,7 +78,7 @@ class RegisterAndLoginTests(AppTestCase):
     def test_register_without_genre_stays_on_form(self):
         response = self.register(genres=[])
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"at least one genre", response.data)
+        self.assertIn(b"at least one genre", self.text(response))
         self.assertEqual(self.one("SELECT COUNT(*) FROM user"), 0)
 
     def test_register_without_instrument_stays_on_form(self):
@@ -81,12 +86,12 @@ class RegisterAndLoginTests(AppTestCase):
             "username": "ana", "email": "ana@example.com", "password": "password123",
             "county_id": self.dublin, "age_range": "18-25", "genre_ids": [self.rock]})
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Please choose your main instrument.", response.data)
+        self.assertIn(b"Please choose your main instrument.", self.text(response))
 
     def test_under_18_stays_on_form(self):
         response = self.register(age_range="under 18")
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"age range", response.data)
+        self.assertIn(b"age range", self.text(response))
 
     def test_duplicate_username_shows_friendly_message(self):
         self.register("ana")
@@ -96,22 +101,22 @@ class RegisterAndLoginTests(AppTestCase):
             "county_id": self.dublin, "age_range": "18-25", "instrument_id": self.drums,
             "skill_level": "advanced", "genre_ids": [self.rock]})
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"already taken", response.data)
+        self.assertIn(b"already taken", self.text(response))
 
     def test_too_short_username_stays_on_form(self):
         response = self.register("ab")
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Your username is too short", response.data)
+        self.assertIn(b"Your username is too short", self.text(response))
 
     def test_too_long_username_has_its_own_message(self):
         response = self.register("a" * 31)
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Your username is too long", response.data)
+        self.assertIn(b"Your username is too long", self.text(response))
 
     def test_short_password_has_its_own_message(self):
         response = self.register(password="short")
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Your password is too short", response.data)
+        self.assertIn(b"Your password is too short", self.text(response))
 
     def test_missing_email_has_its_own_message(self):
         response = self.client.post("/register", data={
@@ -119,17 +124,17 @@ class RegisterAndLoginTests(AppTestCase):
             "age_range": "18-25", "instrument_id": self.drums, "skill_level": "advanced",
             "genre_ids": [self.rock]})
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Please enter your email address.", response.data)
+        self.assertIn(b"Please enter your email address.", self.text(response))
 
     def test_unknown_county_has_its_own_message(self):
         response = self.register(county=999)
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"That county is not on the list", response.data)
+        self.assertIn(b"That county is not on the list", self.text(response))
 
     def test_username_with_space_stays_on_form(self):
         response = self.register("John Doe")
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"one word, with no spaces", response.data)
+        self.assertIn(b"one word, with no spaces", self.text(response))
         self.assertEqual(self.one("SELECT COUNT(*) FROM user"), 0)
 
     def test_login_and_wrong_password(self):
@@ -137,12 +142,12 @@ class RegisterAndLoginTests(AppTestCase):
         self.client.post("/logout")
         bad = self.client.post("/login", data={"username": "ana", "password": "wrong-password"})
         self.assertEqual(bad.status_code, 400)
-        self.assertIn(b"That password is incorrect", bad.data)
+        self.assertIn(b"That password is incorrect", self.text(bad))
         unknown = self.client.post("/login", data={"username": "nobody", "password": "password123"})
         self.assertEqual(unknown.status_code, 400)
-        self.assertIn(b"No account was found with that username.", unknown.data)
+        self.assertIn(b"No account was found with that username.", self.text(unknown))
         empty = self.client.post("/login", data={"username": "ana", "password": ""})
-        self.assertIn(b"Please enter your password.", empty.data)
+        self.assertIn(b"Please enter your password.", self.text(empty))
         good = self.client.post("/login", data={"username": "ana", "password": "password123"})
         self.assertTrue(good.headers["Location"].endswith("/posts"))
 
@@ -177,17 +182,17 @@ class ProfileTests(AppTestCase):
     def test_years_playing_over_80_shows_friendly_message(self):
         response = self.client.post("/profile/edit", data=self.profile_data(years_playing="81"))
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Years playing can be at most 80.", response.data)
+        self.assertIn(b"Years playing can be at most 80.", self.text(response))
 
     def test_negative_years_playing_has_its_own_message(self):
         response = self.client.post("/profile/edit", data=self.profile_data(years_playing="-1"))
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Years playing can&#39;t be less than 0.", response.data)
+        self.assertIn(b"Years playing can&#39;t be less than 0.", self.text(response))
 
     def test_long_bio_shows_friendly_message(self):
         response = self.client.post("/profile/edit", data=self.profile_data(bio="b" * 1001))
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"1,000 characters", response.data)
+        self.assertIn(b"1,000 characters", self.text(response))
 
     def test_photo_upload(self):
         data = self.profile_data(photo=(io.BytesIO(b"fake image"), "me.png", "image/png"))
@@ -202,7 +207,7 @@ class ProfileTests(AppTestCase):
     def test_add_duplicate_instrument_shows_message(self):
         response = self.client.post("/profile/instruments", data={
             "instrument_id": self.drums, "skill_level": "beginner"}, follow_redirects=True)
-        self.assertIn(b"already listed", response.data)
+        self.assertIn(b"already listed", self.text(response))
 
     def test_remove_instrument_but_not_the_last_one(self):
         self.client.post("/profile/instruments", data={"instrument_id": self.bass, "skill_level": "beginner"})
@@ -210,7 +215,7 @@ class ProfileTests(AppTestCase):
         self.client.post(f"/profile/instruments/{rows[1]['id']}/delete")
         self.assertEqual(self.one("SELECT COUNT(*) FROM user_instrument"), 1)
         response = self.client.post(f"/profile/instruments/{rows[0]['id']}/delete", follow_redirects=True)
-        self.assertIn(b"at least one instrument", response.data)
+        self.assertIn(b"at least one instrument", self.text(response))
         self.assertEqual(self.one("SELECT COUNT(*) FROM user_instrument"), 1)
 
     def test_deleting_someone_elses_instrument_is_404(self):
@@ -260,7 +265,7 @@ class PostTests(AppTestCase):
     def test_post_without_instrument_stays_on_form(self):
         response = self.make_post(instruments=[])
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"at least one instrument", response.data)
+        self.assertIn(b"at least one instrument", self.text(response))
         self.assertEqual(self.one("SELECT COUNT(*) FROM post"), 0)
 
     def test_post_without_county_stays_on_form(self):
@@ -291,21 +296,38 @@ class PostTests(AppTestCase):
         location = self.make_post().headers["Location"]
         response = self.client.post(location + "/comments", data={"body": "   "})
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Your comment can&#39;t be empty.", response.data)
+        self.assertIn(b"Your comment can&#39;t be empty.", self.text(response))
 
     def test_too_long_comment_has_its_own_message(self):
         location = self.make_post().headers["Location"]
         response = self.client.post(location + "/comments", data={"body": "c" * 1501})
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"Your comment is too long", response.data)
+        self.assertIn(b"Your comment is too long", self.text(response))
 
     def test_missing_title_and_description_have_their_own_messages(self):
         no_title = self.client.post("/posts", data={
             "title": "", "description": "Text", "county_id": self.dublin, "instrument_ids": [self.drums]})
-        self.assertIn(b"Please give your post a title.", no_title.data)
+        self.assertIn(b"Please give your post a title.", self.text(no_title))
         no_description = self.client.post("/posts", data={
             "title": "Hi", "description": "", "county_id": self.dublin, "instrument_ids": [self.drums]})
-        self.assertIn(b"Please write a description for your post.", no_description.data)
+        self.assertIn(b"Please write a description for your post.", self.text(no_description))
+
+    def test_every_missing_field_is_shown_under_its_own_box(self):
+        response = self.client.post("/posts", data={"title": "", "description": "", "county_id": ""})
+        self.assertEqual(response.status_code, 400)
+        page = response.data
+        self.assertIn(b'id="title-error"', page)
+        self.assertIn(b'id="description-error"', page)
+        self.assertIn(b'id="county_id-error"', page)
+        self.assertIn(b'id="instrument_ids-error"', page)
+        self.assertIn(b"Please give your post a <strong>title</strong>.", page)
+        self.assertIn(b"Please fix 4 problems", page)
+
+    def test_register_shows_all_problems_at_once(self):
+        response = self.client.post("/register", data={"username": "a b", "email": "", "password": "x"})
+        self.assertEqual(response.status_code, 400)
+        for field in [b"username", b"email", b"password", b"county_id", b"age_range", b"instrument_id", b"genre_ids"]:
+            self.assertIn(b'id="' + field + b'-error"', response.data)
 
     def test_comment_on_unknown_post_is_404(self):
         self.assertEqual(self.client.post("/posts/9999/comments", data={"body": "Hi"}).status_code, 404)
@@ -334,7 +356,7 @@ class PostTests(AppTestCase):
         location = self.make_post().headers["Location"]
         post_id = int(location.rsplit("/", 1)[1])
         db.update_post(post_id, "Changed", "Text", self.dublin, [self.drums], [])
-        self.assertIn(b"(edited)", self.client.get(location).data)
+        self.assertIn(b"Edited", self.text(self.client.get(location)))
 
 
 class AdminLabelTests(AppTestCase):
@@ -345,7 +367,7 @@ class AdminLabelTests(AppTestCase):
         conn.commit()
         conn.close()
         user_id = self.one("SELECT id FROM user")
-        self.assertIn(b"(admin)", self.client.get(f"/users/{user_id}").data)
+        self.assertIn(b'<span class="pill bg-white text-black">Admin</span>', self.client.get(f"/users/{user_id}").data)
 
 
 if __name__ == "__main__":

@@ -1,56 +1,65 @@
 {% extends "base.html" %}
-{% from "_macros.html" import edited %}
+{% from "_macros.html" import admin_pill, avatar, edited, skill_pill, tag %}
 {% block title %}{{ profile.username }}{% endblock %}
 {% block content %}
-<section class="card profile">
-  {% if profile.photo %}
-    <img class="avatar large" src="{{ url_for('static', filename='uploads/' ~ profile.photo) }}" alt="Photo of {{ profile.username }}">
-  {% else %}
-    <div class="avatar large placeholder" aria-hidden="true">{{ profile.username[0]|upper }}</div>
-  {% endif %}
-  <div>
-    <h1>{{ profile.username }}{% if profile.is_admin %} <span class="admin">(admin)</span>{% endif %}</h1>
-    <p class="meta">{{ profile.county_name }} · {{ profile.age_range }}</p>
-    {% if profile.years_playing is not none %}
-      <p>Playing for {{ profile.years_playing }} year{{ '' if profile.years_playing == 1 else 's' }}.</p>
-    {% endif %}
-    {% if genres %}
-      <p><strong>Genres:</strong> {% for genre in genres %}<span class="tag">{{ genre.genre_name }}</span> {% endfor %}</p>
-    {% endif %}
-    {% if profile.influences %}<p><strong>Influences:</strong> {{ profile.influences }}</p>{% endif %}
-    {% if profile.bio %}<p class="bio">{{ profile.bio }}</p>{% endif %}
-    <p>Contact: <a href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
+<article aria-labelledby="page-heading">
+  <header class="flex flex-col gap-6 rounded-2xl bg-gradient-to-b from-emerald-800 to-emerald-950 p-6 sm:flex-row sm:items-end sm:p-8">
+    {{ avatar(profile.photo, profile.username, 'h-32 w-32 text-5xl shadow-2xl') }}
+    <div class="min-w-0 flex-1">
+      <p class="text-xs font-bold uppercase tracking-widest text-green-200">Musician</p>
+      <h1 id="page-heading" class="break-words text-4xl font-black text-[#fff] sm:text-5xl">{{ profile.username }}{% if profile.is_admin %} {{ admin_pill() }}{% endif %}</h1>
+      <p class="mt-2 text-[#e5e5e5]">
+        {{ profile.county_name }} · {{ profile.age_range }}{% if profile.years_playing is not none %} · Playing for {{ profile.years_playing }} year{{ '' if profile.years_playing == 1 else 's' }}{% endif %}
+      </p>
+    </div>
     {% if g.user['id'] == profile.id %}
-      <p><a class="button" href="{{ url_for('profile_edit') }}">Edit profile</a></p>
+      <a class="btn-primary" href="{{ url_for('profile_edit') }}">Edit profile</a>
     {% endif %}
+  </header>
+
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <section class="card" aria-labelledby="instruments-heading">
+      <h2 id="instruments-heading" class="mb-3 text-lg font-bold text-white">Instruments</h2>
+      {% if instruments %}
+        <ul class="space-y-2">
+          {% for i in instruments %}
+            <li class="flex items-center justify-between gap-3 rounded-md bg-neutral-800 px-3 py-2">
+              <span class="font-semibold text-white">{{ i.instrument_name }}</span>{{ skill_pill(i.skill_level) }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-neutral-300">No instruments listed yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="about-heading">
+      <h2 id="about-heading" class="mb-3 text-lg font-bold text-white">About</h2>
+      {% if genres %}
+        <p class="flex flex-wrap gap-1.5">{% for genre in genres %}{{ tag(genre.genre_name) }} {% endfor %}</p>
+      {% endif %}
+      {% if profile.influences %}<p class="mt-3 text-neutral-200"><strong class="text-white">Influences:</strong> {{ profile.influences }}</p>{% endif %}
+      {% if profile.bio %}<p class="mt-3 whitespace-pre-line text-neutral-200">{{ profile.bio }}</p>{% endif %}
+      <p class="mt-3 text-neutral-200"><strong class="text-white">Contact:</strong> <a class="text-green-700 underline-offset-4 dark:text-green-400 hover:underline" href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
+    </section>
   </div>
-</section>
 
-<h2>Instruments</h2>
-{% if instruments %}
-  <ul class="instruments">
-    {% for i in instruments %}
-      <li><strong>{{ i.instrument_name }}</strong> <span class="tag">{{ i.skill_level }}</span></li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No instruments listed yet.</p>
-{% endif %}
-
-<h2>Posts</h2>
-{% if posts %}
-  <ul class="list">
-    {% for p in posts %}
-      <li class="card">
-        <a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a>
-        <p class="meta">
-          {{ p.county_name }}
-          · {{ p.created_at[:16] }} UTC{{ edited(p.updated_at) }}
-        </p>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No posts yet.</p>
-{% endif %}
+  <section class="mt-8" aria-labelledby="posts-heading">
+    <h2 id="posts-heading" class="mb-4 text-xl font-bold text-white">Posts</h2>
+    {% if posts %}
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {% for p in posts %}
+          <li>
+            <article class="card h-full transition hover:bg-neutral-800">
+              <h3 class="text-lg font-bold"><a class="text-white underline-offset-4 hover:underline" href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a></h3>
+              <p class="mt-1 text-sm text-neutral-400">{{ p.county_name }} · <time datetime="{{ p.created_at }}">{{ p.created_at[:16] }} UTC</time>{{ edited(p.updated_at) }}</p>
+            </article>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="card text-neutral-300">No posts yet.</p>
+    {% endif %}
+  </section>
+</article>
 {% endblock %}

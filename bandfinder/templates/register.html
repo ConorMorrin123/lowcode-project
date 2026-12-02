@@ -1,57 +1,92 @@
 {% extends "base.html" %}
-{% from "_macros.html" import checkboxes %}
+{% from "_macros.html" import checkboxes, field_error, invalid %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<h1>Sign up</h1>
-<p>Band Finder is for musicians aged 18 and over.</p>
-<form method="post" class="card form">
-  <label>Username (3–30 characters, one word with no spaces, e.g. john_doe)
-    <input name="username" minlength="3" maxlength="30" pattern="\S+" title="One word, with no spaces" required value="{{ form.get('username', '') }}">
-  </label>
-  <label>Email
-    <input name="email" type="email" required value="{{ form.get('email', '') }}">
-  </label>
-  <label>Password (at least 8 characters)
-    <input name="password" type="password" minlength="8" required>
-  </label>
-  <label>County
-    <select name="county_id" required>
-      <option value="">Choose your county</option>
-      {% for county in counties %}
-        <option value="{{ county.id }}" {% if form.get('county_id') == county.id|string %}selected{% endif %}>{{ county.county_name }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Age range
-    <select name="age_range" required>
-      <option value="">Choose your age range</option>
-      {% for age in age_ranges %}
-        <option value="{{ age }}" {% if form.get('age_range') == age %}selected{% endif %}>{{ age }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <div class="form row">
-    <label>Your main instrument (you can add more later)
-      <select name="instrument_id" required>
+<section class="mx-auto max-w-3xl" aria-labelledby="page-heading">
+  <h1 id="page-heading" class="text-3xl font-black text-white sm:text-4xl">Sign up</h1>
+  <p class="mt-2 text-neutral-300">Band Finder is for musicians aged <strong>18 and over</strong>.</p>
+
+  <form method="post" class="card mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2" novalidate>
+    <div class="sm:col-span-2">
+      <label for="username" class="field-label">Username</label>
+      <input id="username" name="username" maxlength="30" autocomplete="username"
+             class="field-input {% if errors.username %}field-invalid{% endif %}"
+             value="{{ form.get('username', '') }}"{{ invalid(errors, 'username') }}>
+      <p class="mt-1.5 text-sm text-neutral-400">3–30 characters, one word with no spaces, for example john_doe.</p>
+      {{ field_error(errors, 'username') }}
+    </div>
+
+    <div>
+      <label for="email" class="field-label">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+             class="field-input {% if errors.email %}field-invalid{% endif %}"
+             value="{{ form.get('email', '') }}"{{ invalid(errors, 'email') }}>
+      {{ field_error(errors, 'email') }}
+    </div>
+
+    <div>
+      <label for="password" class="field-label">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password"
+             class="field-input {% if errors.password %}field-invalid{% endif %}"{{ invalid(errors, 'password') }}>
+      <p class="mt-1.5 text-sm text-neutral-400">At least 8 characters.</p>
+      {{ field_error(errors, 'password') }}
+    </div>
+
+    <div>
+      <label for="county_id" class="field-label">County</label>
+      <select id="county_id" name="county_id" class="field-input {% if errors.county_id %}field-invalid{% endif %}"{{ invalid(errors, 'county_id') }}>
+        <option value="">Choose your county</option>
+        {% for county in counties %}
+          <option value="{{ county.id }}" {% if form.get('county_id') == county.id|string %}selected{% endif %}>{{ county.county_name }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'county_id') }}
+    </div>
+
+    <div>
+      <label for="age_range" class="field-label">Age range</label>
+      <select id="age_range" name="age_range" class="field-input {% if errors.age_range %}field-invalid{% endif %}"{{ invalid(errors, 'age_range') }}>
+        <option value="">Choose your age range</option>
+        {% for age in age_ranges %}
+          <option value="{{ age }}" {% if form.get('age_range') == age %}selected{% endif %}>{{ age }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'age_range') }}
+    </div>
+
+    <div>
+      <label for="instrument_id" class="field-label">Your main instrument</label>
+      <select id="instrument_id" name="instrument_id" class="field-input {% if errors.instrument_id %}field-invalid{% endif %}"{{ invalid(errors, 'instrument_id') }}>
         <option value="">Choose an instrument</option>
         {% for instrument in instruments %}
           <option value="{{ instrument.id }}" {% if form.get('instrument_id') == instrument.id|string %}selected{% endif %}>{{ instrument.instrument_name }}</option>
         {% endfor %}
       </select>
-    </label>
-    <label>Your level
-      <select name="skill_level" required>
+      <p class="mt-1.5 text-sm text-neutral-400">You can add more instruments later.</p>
+      {{ field_error(errors, 'instrument_id') }}
+    </div>
+
+    <div>
+      <label for="skill_level" class="field-label">Your level on it</label>
+      <select id="skill_level" name="skill_level" class="field-input {% if errors.skill_level %}field-invalid{% endif %}"{{ invalid(errors, 'skill_level') }}>
         {% for level in skill_levels %}
           <option value="{{ level }}" {% if form.get('skill_level') == level %}selected{% endif %}>{{ level|capitalize }}</option>
         {% endfor %}
       </select>
-    </label>
-  </div>
-  <fieldset>
-    <legend>Genres you play (choose at least one)</legend>
-    {{ checkboxes('genre_ids', genres, 'genre_name', selected_genres) }}
-  </fieldset>
-  <button type="submit">Create account</button>
-</form>
-<p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+      {{ field_error(errors, 'skill_level') }}
+    </div>
+
+    <fieldset class="sm:col-span-2"{{ invalid(errors, 'genre_ids') }}>
+      <legend class="field-label">Genres you play <span class="font-normal text-neutral-400">(choose at least one)</span></legend>
+      {{ checkboxes('genre_ids', genres, 'genre_name', selected_genres) }}
+      {{ field_error(errors, 'genre_ids') }}
+    </fieldset>
+
+    <div class="sm:col-span-2">
+      <button type="submit" class="btn-primary w-full sm:w-auto">Create account</button>
+    </div>
+  </form>
+
+  <p class="mt-6 text-neutral-300">Already have an account? <a class="font-semibold text-green-700 underline-offset-4 dark:text-green-400 hover:underline" href="{{ url_for('login') }}">Log in</a></p>
+</section>
 {% endblock %}

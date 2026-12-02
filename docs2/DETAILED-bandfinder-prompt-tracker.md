@@ -2563,3 +2563,153 @@ I added this prompt to both trackers as Prompt 57.
 - **Branch from the current branch instead of from main**, so the unpushed ERD commit and your uncommitted files come along safely.
 - **The commit message**, "Add week 6 UI review and update prompt trackers". Change it if you like.
 - **I didn't run any of the Git commands myself.**
+
+---
+
+## Prompt 58 — Why can't I see week06-ui-review.md on GitHub?
+
+### Exact prompt
+
+````text
+On my Github repo I cant see the week6-ui-review.md doc. Ia that because I havent pushed the files yet?
+````
+
+### Exact answer
+
+**Yes, exactly.** I checked:
+- You're on `feature/bandfinder-ux-ui`.
+- The file **is committed** ("Add week 6 UI review and update prompt trackers"), and you've pulled main in.
+- But the branch **only exists on your computer**: it isn't on GitHub yet.
+
+A commit stays on your computer until you push it.
+
+**To put it on GitHub** (Git Bash, project folder). I've just added this prompt to the two trackers, so commit those first:
+
+```bash
+git add docs2/bandfinder-prompts-tracker.md docs2/DETAILED-bandfinder-prompt-tracker.md
+```
+```bash
+git commit -m "Update prompt trackers"
+```
+```bash
+git push -u origin feature/bandfinder-ux-ui
+```
+
+`-u` links your local branch to the GitHub one, so next time a plain `git push` is enough.
+
+**Where to find it on GitHub:** the repo's front page shows **main** by default, and the file won't be on main until you merge a pull request. To see it now, click the **branch dropdown** (it says `main`, top left of the file list), pick **feature/bandfinder-ux-ui**, then open `docs2/week06-ui-review.md`.
+
+I added this prompt to both trackers as Prompt 58.
+
+### Decisions I made that you did not specify
+- **The commit message** "Update prompt trackers".
+- **I didn't commit or push anything myself.**
+
+---
+
+## Prompt 59 — Tailwind redesign from docs2/UI_spec.md
+
+### Exact prompt
+
+````text
+For my Band Finder webpage, rewrite my Flask templates using Tailwind CSS. Mobile-first and responsive. Use semantic HTML5.
+
+I have a UI-spec.md file stored in docs2/. Follow and action each point in the specification doc on my Band Finder application. 
+
+Please let me know if you have any concerns.
+````
+
+### Exact answer
+
+Before starting, the assistant asked three questions:
+
+| Question | My answer |
+|---|---|
+| How should Tailwind be added? Your computer has no Node.js, which Tailwind normally needs to build its CSS. (Options: Tailwind Play CDN (Recommended) / Standalone Tailwind CLI) | Tailwind Play CDN (Recommended) |
+| Your spec renames 'New post' in the menu to 'Forum', but the menu already has 'Posts' (the list of posts). That link would open the new-post form. Which menu do you want? (Options: Posts→Forum, New post→button / Exactly as the spec says) | I mean on the navigation bar it says 'New Post'. Change that to 'Forum'. |
+| Your spec says 'Status shown as a pill, with text as well as colour'. Band Finder has no status field since commitment was removed. What should be a status pill? (Options: Skill levels and labels (Recommended) / Skill levels only) | Skill levels and labels (Recommended) |
+
+Final answer:
+
+Done. Every template is rewritten with Tailwind in a dark, green-accented "music app" style, and every point in [docs2/UI_spec.md](docs2/UI_spec.md) is actioned. **All 111 tests pass.** I also checked it in the browser on desktop and a phone-sized screen.
+
+**Each spec point**
+
+| Spec point | What I did |
+|---|---|
+| Keep routes, form actions and field names exactly | Unchanged. I compared every `name=` and `action=` in every template before and after, and they're identical. |
+| Spotify / GarageBand-like look | Dark background, near-black cards, bright green accent, rounded "pill" buttons, bold headings, a green-gradient landing banner and profile header. No Spotify logos or names are used. |
+| Show **all** errors, in red, under each box, with important words in bold | `app.py` now runs **every** check and returns a message for each field. Each appears in red under its own box (for example "Please give your post a **title**." *and* "Please write a **description** for your post."). A red box at the top says "Please fix 4 problems shown in red below." The fields with problems get a red border too. |
+| Rename "New post" in the navigation to "Forum" | Done. The menu is now Posts · Musicians · **Forum** · your name · Log out. "Forum" opens the new-post form. |
+| Mobile-first: one column under 640px, two above | Lists of posts, musicians, form fields and filters are one column on phones and two from 640px (Tailwind `grid-cols-1 sm:grid-cols-2`). |
+| Tailwind utility classes | Used throughout, plus a few shared building blocks (buttons, boxes, pills) made from Tailwind utilities with `@apply`, so they're the same everywhere. |
+| Semantic landmarks: header, nav, main, footer | Every page has them, plus `article` for posts, profiles and comments, `section`s with headings, `time` for dates, and a "Skip to main content" link. |
+| Every input has a `<label for=...>` | Every input, dropdown, text box and checkbox has its own id and a matching label. Checkbox groups also have a `fieldset` and `legend`. |
+| Status as a pill, with text as well as colour | Skill levels are pills with the word in them: **Beginner** (blue), **Intermediate** (amber), **Advanced** (green), **Professional** (pink). There are also **Admin** and **Edited** pills, and the "Saved" and "Problem" message pills. |
+| One visually distinct primary action per screen | One bright green button per page, for example **Create account**, **Log in**, **New post**, **Publish post**, **Save profile**, **Comment**, **Filter** (on Musicians) or **Edit profile** (on your own profile). Everything else uses outlined or plain buttons. |
+| Visible focus on every interactive element | A bright green outline appears around any link, button, box or checkbox reached with the keyboard (Tab key). |
+| Body text contrast at least 4.5:1 | Light text on near-black throughout. The dimmest text (grey on the cards) is about 7:1, and the red error text about 6:1. |
+
+**Files changed**
+- **[bandfinder/app.py](bandfinder/app.py):** errors are collected per field instead of "first problem only", messages mark important words in bold, and success/problem messages are labelled. The routes are the same.
+- **Every template** in `bandfinder/templates/`: `base.html` (loads Tailwind, has the header/nav/footer), `_macros.html` (pills, field errors, avatars, checkboxes), plus landing, register, login, error, musicians, user, profile_edit, posts, post_new, post.
+- **[bandfinder/tests/test_app.py](bandfinder/tests/test_app.py):** message checks now read the page text (the bold tags would otherwise get in the way), and 2 new tests prove **all** errors show at once, each under its own box.
+
+**Concerns**
+1. **The Tailwind CDN needs the internet**, and Tailwind says it's meant for development, not a live website. Without internet the pages still work, but they're unstyled. Before going live, switching to a built CSS file would fix this.
+2. **No "Cancel" or "Are you sure?" yet.** Your week 6 review mentions these, but they aren't in the spec, so I didn't add them. "Are you sure?" before deleting would need a little JavaScript.
+3. **`static/style.css` is no longer used.** Tailwind replaces it. I left the file in place, and it can be deleted.
+4. **Browser pop-up checks are switched off on the forms** (`novalidate`), so the server can show every error at once in your style, rather than the browser stopping at the first empty box.
+
+I added this prompt to both trackers as Prompt 59.
+
+### Decisions I made that you did not specify
+- **The colours:** Tailwind's green-500 accent, neutral-950/900 backgrounds, and pill colours per skill level.
+- **The landing page's two feature cards**, the "Skip to main content" link and the footer text.
+- **The "Please fix N problems" summary** at the top of a form with errors.
+- **Flash messages** labelled with a **Saved** or **Problem** pill, and a new "Your comment was added" message.
+- **The Admin and Edited labels** are now pills reading "Admin" and "Edited", instead of "(admin)" and "(edited)" text. The menu still shows "(admin)" after an admin's name.
+- **`novalidate`** on forms, so all errors come from the server.
+- **Genres** on musician and post cards are shown as small tags.
+- **I tested on a copy of your database**, not `bandfinder2.db`, and added 1 test user and post to the copy only.
+
+---
+
+## Prompt 60 — Dark/light mode switch
+
+### Exact prompt
+
+````text
+Create a Dark/light mode switch located in teh top right, left of the user name.
+````
+
+### Exact answer
+
+Done. There's now a **Light/Dark switch** in the top-right menu, just **left of your username**. When you're logged out, it sits left of "Log in". All 111 tests still pass, and I checked both modes in the browser.
+
+**How it works**
+- The switch shows a **moon and the word "Dark"** in dark mode, and a **sun and "Light"** in light mode, so it's text as well as an icon, like your status pills.
+- Clicking it swaps the whole page straight away, with no reload.
+- Your choice is **remembered** in the browser, so it stays the same on every page and next time you visit.
+- **Dark is the default**, since that's the main Band Finder look.
+- It works with the keyboard too: Tab to it and press Enter, and you get the same green focus outline. Screen readers hear "Dark mode is on. Switch mode".
+
+**What I changed**
+- **[bandfinder/templates/base.html](bandfinder/templates/base.html):**
+  - The switch button, plus about 20 lines of plain JavaScript (no framework) to flip and remember the mode.
+  - The page's greys, white and black are now set by a small list of colour settings for each mode, so every page changes colour by itself without each template needing two versions.
+  - Error text, the red/green message boxes, links, the danger button and the focus outline use **darker shades in light mode**, so they keep at least 4.5:1 contrast on the light background.
+- **`landing.html`** and **`user.html`:** the green banner and profile header stay dark green with white text in both modes.
+- **`login.html`**, **`register.html`**, **`profile_edit.html`** and **`_macros.html`:** small colour fixes for light mode (links, the Remove button, the letter on avatars).
+
+**Not changed:** `app.py`, the routes, the database, and all form field names.
+
+I added this prompt to both trackers as Prompt 60.
+
+### Decisions I made that you did not specify
+- **Dark is the default**, and the choice is saved in the browser (`localStorage`), not in the database, so it's per browser rather than per account.
+- **The switch label shows the current mode** ("Dark" or "Light") with a moon or sun icon.
+- **It's also shown when logged out**, left of "Log in".
+- **The exact light-mode colours:** light grey page, white cards, and dark green or dark red for links and errors.
+- **The landing banner and profile header stay dark green in both modes.**
+- **A small piece of plain JavaScript**, since a switch can't work without it. It isn't a JavaScript framework.

@@ -3,6 +3,7 @@
 All data lives in the SQLite database. Every database access goes through db.py.
 """
 import os
+import re
 import sqlite3
 import uuid
 from functools import wraps
@@ -18,6 +19,7 @@ from flask import (
     session,
     url_for,
 )
+from markupsafe import Markup, escape
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
@@ -40,69 +42,77 @@ if not app.config["SECRET_KEY"]:
     raise RuntimeError("Set the SECRET_KEY environment variable before starting Band Finder.")
 
 
-# ---------- Helpers ----------
+@app.template_filter("bold")
+def bold(message):
+    """Show **words** in a message in bold. The message is made safe first."""
+    safe = str(escape(message))
+    return Markup(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe))
 
-# When the database rejects data, the error text contains one of these clues.
-# The first clue that matches decides the message shown on the form.
-# Each rule has its own message, so the user knows exactly what to fix.
+
+# ---------- When the database itself rejects data ----------
+# The error text contains one of these clues. The first clue that matches decides
+# which form field the message is shown under, and what it says.
 FRIENDLY_ERRORS = [
-    ("UNIQUE constraint failed: user.username", "That username is already taken. Please choose another one."),
-    ("UNIQUE constraint failed: user.email", "An account with that email address already exists."),
-    ("UNIQUE constraint failed: user_instrument.user_id, user_instrument.instrument_id",
-     "You have already listed that instrument."),
-    ("username must not contain spaces", "Usernames must be one word, with no spaces."),
-    ("length(username)", "Usernames must be between 3 and 30 characters."),
-    ("NOT NULL constraint failed: user.username", "Please enter a username."),
-    ("NOT NULL constraint failed: user.email", "Please enter your email address."),
-    ("NOT NULL constraint failed: user.county_id", "Please choose your county."),
-    ("NOT NULL constraint failed: user.age_range", "Please choose your age range."),
-    ("NOT NULL constraint failed: user_instrument.instrument_id", "Please choose an instrument."),
-    ("NOT NULL constraint failed: user_instrument.skill_level", "Please choose a skill level."),
-    ("NOT NULL constraint failed: post.title", "Please give your post a title."),
-    ("NOT NULL constraint failed: post.description", "Please write a description for your post."),
-    ("NOT NULL constraint failed: post.county_id", "Please choose a county for your post."),
-    ("NOT NULL constraint failed: comment.body", "Your comment can't be empty."),
-    ("age_range IN", "Please choose an age range from the list (18-25, 26-35, 36-45 or 46+)."),
-    ("years_playing", "Years playing must be between 0 and 80."),
-    ("length(bio)", "Your bio is too long. It can be at most 1,000 characters."),
-    ("length(influences)", "Your influences are too long. They can be at most 500 characters."),
-    ("length(title)", "Your title is too long. It can be at most 200 characters."),
-    ("length(description)", "Your description is too long. It can be at most 5,000 characters."),
-    ("length(body)", "Your comment is too long. It can be at most 1,500 characters."),
-    ("skill_level IN", "Please choose a skill level from the list."),
-    ("FOREIGN KEY", "One of the options you chose is not on the list. Please choose again."),
+    ("UNIQUE constraint failed: user.username", "username",
+     "That username is **already taken**. Please choose another one."),
+    ("UNIQUE constraint failed: user.email", "email",
+     "An account with that **email address already exists**."),
+    ("UNIQUE constraint failed: user_instrument.user_id, user_instrument.instrument_id", "instrument_id",
+     "You have **already listed** that instrument."),
+    ("username must not contain spaces", "username", "Usernames must be **one word, with no spaces**."),
+    ("length(username)", "username", "Usernames must be **between 3 and 30 characters**."),
+    ("NOT NULL constraint failed: user.username", "username", "Please enter a **username**."),
+    ("NOT NULL constraint failed: user.email", "email", "Please enter your **email address**."),
+    ("NOT NULL constraint failed: user.county_id", "county_id", "Please choose your **county**."),
+    ("NOT NULL constraint failed: user.age_range", "age_range", "Please choose your **age range**."),
+    ("NOT NULL constraint failed: user_instrument.instrument_id", "instrument_id", "Please choose an **instrument**."),
+    ("NOT NULL constraint failed: user_instrument.skill_level", "skill_level", "Please choose a **skill level**."),
+    ("NOT NULL constraint failed: post.title", "title", "Please give your post a **title**."),
+    ("NOT NULL constraint failed: post.description", "description", "Please write a **description** for your post."),
+    ("NOT NULL constraint failed: post.county_id", "county_id", "Please choose a **county** for your post."),
+    ("NOT NULL constraint failed: comment.body", "body", "Your comment **can't be empty**."),
+    ("age_range IN", "age_range", "Please choose an **age range from the list**."),
+    ("years_playing", "years_playing", "Years playing must be **between 0 and 80**."),
+    ("length(bio)", "bio", "Your bio is **too long**. It can be at most **1,000 characters**."),
+    ("length(influences)", "influences", "Your influences are **too long**. They can be at most **500 characters**."),
+    ("length(title)", "title", "Your title is **too long**. It can be at most **200 characters**."),
+    ("length(description)", "description", "Your description is **too long**. It can be at most **5,000 characters**."),
+    ("length(body)", "body", "Your comment is **too long**. It can be at most **1,500 characters**."),
+    ("skill_level IN", "skill_level", "Please choose a **skill level from the list**."),
+    ("FOREIGN KEY", "form", "One of the options you chose is **not on the list**. Please choose again."),
 ]
 
 
-def friendly_message(error):
-    text = str(error)
-    for clue, message in FRIENDLY_ERRORS:
+def database_error(exc):
+    """Turn a database rejection into {field: message}, so it shows under the right box."""
+    text = str(exc)
+    for clue, field, message in FRIENDLY_ERRORS:
         if clue in text:
-            return message
-    return "Those details could not be saved. Please check the form."
+            return {field: message}
+    return {"form": "Those details **could not be saved**. Please check the form."}
 
 
-# ---------- Checks that give each mistake its own message ----------
-# Each check returns a message describing the first problem it finds, or None if all is well.
+# ---------- Checks: each returns a message, or None if all is well ----------
+# Every check runs, so the user sees ALL the problems at once, each under its own box.
 # The database still checks everything again when the data is saved.
 
 def check_username(username):
     if not username:
-        return "Please enter a username."
+        return "Please enter a **username**."
     if len(username) < MIN_USERNAME_LENGTH:
-        return f"Your username is too short. It must be at least {MIN_USERNAME_LENGTH} characters."
+        return f"Your username is **too short**. It must be at least **{MIN_USERNAME_LENGTH} characters**."
     if len(username) > MAX_USERNAME_LENGTH:
-        return f"Your username is too long. It can be at most {MAX_USERNAME_LENGTH} characters."
+        return f"Your username is **too long**. It can be at most **{MAX_USERNAME_LENGTH} characters**."
     if any(character.isspace() for character in username):
-        return "Usernames must be one word, with no spaces."
+        return "Usernames must be **one word, with no spaces**."
     return None
 
 
 def check_password(password):
     if not password:
-        return "Please enter a password."
+        return "Please enter a **password**."
     if len(password) < MIN_PASSWORD_LENGTH:
-        return f"Your password is too short. It must be at least {MIN_PASSWORD_LENGTH} characters."
+        return f"Your password is **too short**. It must be at least **{MIN_PASSWORD_LENGTH} characters**."
     return None
 
 
@@ -110,15 +120,15 @@ def check_county(county_id, missing_message):
     if county_id is None:
         return missing_message
     if county_id not in [county["id"] for county in db.list_counties()]:
-        return "That county is not on the list. Please choose one from the list."
+        return "That county is **not on the list**. Please choose one from the list."
     return None
 
 
 def check_age_range(age_range):
     if age_range is None:
-        return "Please choose your age range."
+        return "Please choose your **age range**."
     if age_range not in AGE_RANGES:
-        return "Please choose an age range from the list (18-25, 26-35, 36-45 or 46+)."
+        return "Please choose an **age range from the list** (18-25, 26-35, 36-45 or 46+)."
     return None
 
 
@@ -126,49 +136,64 @@ def check_instrument(instrument_id, missing_message):
     if instrument_id is None:
         return missing_message
     if instrument_id not in [instrument["id"] for instrument in db.list_instruments()]:
-        return "That instrument is not on the list. Please choose one from the list."
+        return "That instrument is **not on the list**. Please choose one from the list."
     return None
 
 
 def check_skill_level(skill_level):
     if skill_level is None:
-        return "Please choose a skill level."
+        return "Please choose a **skill level**."
     if skill_level not in SKILL_LEVELS:
-        return "Please choose a skill level from the list (beginner, intermediate, advanced or professional)."
+        return "Please choose a **skill level from the list** (beginner, intermediate, advanced or professional)."
     return None
 
 
 def check_genres(genre_ids, required):
     if required and not genre_ids:
-        return "Please choose at least one genre."
+        return "Please choose **at least one genre**."
     known = [genre["id"] for genre in db.list_genres()]
     if any(genre_id not in known for genre_id in genre_ids):
-        return "One of the genres you chose is not on the list. Please choose again."
+        return "One of the genres you chose is **not on the list**. Please choose again."
     return None
 
 
 def check_instruments_wanted(instrument_ids):
     if not instrument_ids:
-        return "Please choose at least one instrument you are looking for."
+        return "Please choose **at least one instrument** you are looking for."
     known = [instrument["id"] for instrument in db.list_instruments()]
     if any(instrument_id not in known for instrument_id in instrument_ids):
-        return "One of the instruments you chose is not on the list. Please choose again."
+        return "One of the instruments you chose is **not on the list**. Please choose again."
     return None
 
 
-def check_length(value, limit, too_long_message):
-    if value is not None and len(value) > limit:
+def check_text(value, limit, missing_message, too_long_message):
+    """A text box: missing_message if it is empty (None = optional), too_long_message if over the limit."""
+    if value is None:
+        return missing_message
+    if len(value) > limit:
         return too_long_message
     return None
 
 
-def first_problem(*messages):
-    """The first message that is not None, or None if every check passed."""
-    for message in messages:
-        if message is not None:
-            return message
+def check_years_playing(years_text):
+    if years_text is None:
+        return None
+    years = to_int(years_text)
+    if years is None:
+        return "Years playing must be a **whole number**, for example 5."
+    if years < 0:
+        return "Years playing **can't be less than 0**."
+    if years > 80:
+        return "Years playing can be **at most 80**."
     return None
 
+
+def collect_errors(**checks):
+    """Keep only the checks that found a problem: {field name: message}."""
+    return {field: message for field, message in checks.items() if message}
+
+
+# ---------- Small helpers ----------
 
 def clean(value):
     """Strip spaces and turn an empty answer into None."""
@@ -221,7 +246,7 @@ def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if g.user is None:
-            flash("Please log in first.")
+            flash("Please **log in** first.", "error")
             return redirect(url_for("login"))
         return view(*args, **kwargs)
     return wrapped
@@ -253,12 +278,12 @@ def index():
     return render_template("landing.html")
 
 
-def render_register(error=None, status=200):
+def render_register(errors=None, status=200):
     return render_template(
         "register.html",
         form=request.form,
         selected_genres=id_list("genre_ids"),
-        error=error,
+        errors=errors or {},
         **lookups(),
     ), status
 
@@ -271,25 +296,24 @@ def register():
     username = clean(request.form.get("username"))
     email = clean(request.form.get("email"))
     password = request.form.get("password", "")
-    instrument_id = to_int(request.form.get("instrument_id"))
-    genre_ids = id_list("genre_ids")
-
     county_id = to_int(request.form.get("county_id"))
     age_range = clean(request.form.get("age_range"))
+    instrument_id = to_int(request.form.get("instrument_id"))
     skill_level = clean(request.form.get("skill_level"))
+    genre_ids = id_list("genre_ids")
 
-    problem = first_problem(
-        check_username(username),
-        None if email else "Please enter your email address.",
-        check_password(password),
-        check_county(county_id, "Please choose your county."),
-        check_age_range(age_range),
-        check_instrument(instrument_id, "Please choose your main instrument."),
-        check_skill_level(skill_level),
-        check_genres(genre_ids, required=True),
+    errors = collect_errors(
+        username=check_username(username),
+        email=None if email else "Please enter your **email address**.",
+        password=check_password(password),
+        county_id=check_county(county_id, "Please choose your **county**."),
+        age_range=check_age_range(age_range),
+        instrument_id=check_instrument(instrument_id, "Please choose your **main instrument**."),
+        skill_level=check_skill_level(skill_level),
+        genre_ids=check_genres(genre_ids, required=True),
     )
-    if problem:
-        return render_register(problem, 400)
+    if errors:
+        return render_register(errors, 400)
 
     try:
         user_id = db.create_user(
@@ -303,36 +327,38 @@ def register():
             genre_ids,
         )
     except sqlite3.IntegrityError as exc:
-        return render_register(friendly_message(exc), 400)
+        return render_register(database_error(exc), 400)
 
     session.clear()
     session["user_id"] = user_id
-    flash("Welcome to Band Finder! Tell other musicians more about yourself.")
+    flash("Welcome to Band Finder! Your **account has been created**. Tell other musicians more about yourself.", "success")
     return redirect(url_for("profile_edit"))
+
+
+def render_login(errors=None, status=200):
+    return render_template("login.html", form=request.form, errors=errors or {}), status
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html", form={})
+        return render_login()
 
     username = clean(request.form.get("username"))
     password = request.form.get("password", "")
 
-    if not username:
-        return render_template("login.html", form=request.form, error="Please enter your username."), 400
-    if not password:
-        return render_template("login.html", form=request.form, error="Please enter your password."), 400
+    errors = collect_errors(
+        username=None if username else "Please enter your **username**.",
+        password=None if password else "Please enter your **password**.",
+    )
+    if errors:
+        return render_login(errors, 400)
 
     user = db.get_user_by_username(username)
     if user is None:
-        return render_template(
-            "login.html", form=request.form, error="No account was found with that username."
-        ), 400
+        return render_login({"username": "**No account was found** with that username."}, 400)
     if not check_password_hash(user["password_hash"], password):
-        return render_template(
-            "login.html", form=request.form, error="That password is incorrect. Please try again."
-        ), 400
+        return render_login({"password": "That password is **incorrect**. Please try again."}, 400)
 
     session.clear()
     session["user_id"] = user["id"]
@@ -343,7 +369,7 @@ def login():
 @login_required
 def logout():
     session.clear()
-    flash("You have been logged out.")
+    flash("You have been **logged out**.", "success")
     return redirect(url_for("index"))
 
 
@@ -384,7 +410,7 @@ def user_profile(user_id):
     )
 
 
-def render_profile_edit(error=None, form=None, selected_genres=None, status=200):
+def render_profile_edit(errors=None, form=None, selected_genres=None, status=200):
     user_id = g.user["id"]
     if selected_genres is None:
         selected_genres = [genre["id"] for genre in db.list_user_genres(user_id)]
@@ -394,7 +420,7 @@ def render_profile_edit(error=None, form=None, selected_genres=None, status=200)
         form=form if form is not None else g.user,
         selected_genres=selected_genres,
         my_instruments=db.list_user_instruments(user_id),
-        error=error,
+        errors=errors or {},
         **lookups(),
     ), status
 
@@ -426,39 +452,27 @@ def profile_edit():
     age_range = clean(form.get("age_range"))
     bio = clean(form.get("bio"))
     influences = clean(form.get("influences"))
-
     years_text = clean(form.get("years_playing"))
-    years_playing = to_int(years_text)
-    years_problem = None
-    if years_text is not None:
-        if years_playing is None:
-            years_problem = "Years playing must be a whole number, for example 5."
-        elif years_playing < 0:
-            years_problem = "Years playing can't be less than 0."
-        elif years_playing > 80:
-            years_problem = "Years playing can be at most 80."
-
-    problem = first_problem(
-        check_county(county_id, "Please choose your county."),
-        check_age_range(age_range),
-        years_problem,
-        check_length(bio, 1000, "Your bio is too long. It can be at most 1,000 characters."),
-        check_length(influences, 500, "Your influences are too long. They can be at most 500 characters."),
-        check_genres(genre_ids, required=True),
-    )
-    if problem:
-        return render_profile_edit(problem, form, genre_ids, 400)
-
     photo = request.files.get("photo")
+    has_new_photo = photo is not None and photo.filename
+
+    errors = collect_errors(
+        county_id=check_county(county_id, "Please choose your **county**."),
+        age_range=check_age_range(age_range),
+        years_playing=check_years_playing(years_text),
+        bio=check_text(bio, 1000, None, "Your bio is **too long**. It can be at most **1,000 characters**."),
+        influences=check_text(influences, 500, None,
+                              "Your influences are **too long**. They can be at most **500 characters**."),
+        genre_ids=check_genres(genre_ids, required=True),
+        photo=("That photo is **not a supported image**. Please upload a **PNG, JPG, GIF or WEBP** file."
+               if has_new_photo and photo_extension(photo) is None else None),
+    )
+    if errors:
+        return render_profile_edit(errors, form, genre_ids, 400)
+
     new_photo_name = None
-    if photo is not None and photo.filename:
-        extension = photo_extension(photo)
-        if extension is None:
-            return render_profile_edit(
-                "That photo is not a supported image. Please upload a PNG, JPG, GIF or WEBP file.",
-                form, genre_ids, 400,
-            )
-        new_photo_name = f"{uuid.uuid4().hex}.{extension}"
+    if has_new_photo:
+        new_photo_name = f"{uuid.uuid4().hex}.{photo_extension(photo)}"
         os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
         photo.save(os.path.join(app.config["UPLOAD_FOLDER"], new_photo_name))
 
@@ -468,7 +482,7 @@ def profile_edit():
             g.user["id"],
             county_id=county_id,
             age_range=age_range,
-            years_playing=years_playing,
+            years_playing=to_int(years_text),
             bio=bio,
             photo=new_photo_name or old_photo,
             influences=influences,
@@ -477,11 +491,11 @@ def profile_edit():
     except sqlite3.IntegrityError as exc:
         if new_photo_name:
             remove_photo(new_photo_name)
-        return render_profile_edit(friendly_message(exc), form, genre_ids, 400)
+        return render_profile_edit(database_error(exc), form, genre_ids, 400)
 
     if new_photo_name and old_photo:
         remove_photo(old_photo)
-    flash("Your profile has been saved.")
+    flash("Your **profile has been saved**.", "success")
     return redirect(url_for("user_profile", user_id=g.user["id"]))
 
 
@@ -490,18 +504,19 @@ def profile_edit():
 def instrument_add():
     instrument_id = to_int(request.form.get("instrument_id"))
     skill_level = clean(request.form.get("skill_level"))
-    problem = first_problem(
-        check_instrument(instrument_id, "Please choose an instrument to add."),
-        check_skill_level(skill_level),
+    errors = collect_errors(
+        instrument_id=check_instrument(instrument_id, "Please choose an **instrument** to add."),
+        skill_level=check_skill_level(skill_level),
     )
-    if problem:
-        flash(problem)
-        return redirect(url_for("profile_edit"))
-    try:
-        db.add_user_instrument(g.user["id"], instrument_id, skill_level)
-        flash("Instrument added.")
-    except sqlite3.IntegrityError as exc:
-        flash(friendly_message(exc))
+    if not errors:
+        try:
+            db.add_user_instrument(g.user["id"], instrument_id, skill_level)
+            flash("**Instrument added** to your profile.", "success")
+            return redirect(url_for("profile_edit"))
+        except sqlite3.IntegrityError as exc:
+            errors = database_error(exc)
+    for message in errors.values():
+        flash(message, "error")
     return redirect(url_for("profile_edit"))
 
 
@@ -512,10 +527,10 @@ def instrument_delete(instrument_id):
     if instrument_id not in mine:
         abort(404)
     if len(mine) == 1:
-        flash("You must keep at least one instrument on your profile.")
+        flash("You must keep **at least one instrument** on your profile.", "error")
         return redirect(url_for("profile_edit"))
     db.delete_user_instrument(instrument_id, g.user["id"])
-    flash("Instrument removed.")
+    flash("**Instrument removed** from your profile.", "success")
     return redirect(url_for("profile_edit"))
 
 
@@ -537,13 +552,13 @@ def posts_list():
     return render_template("posts.html", posts=rows, filters=filters, **lookups())
 
 
-def render_post_new(error=None, status=200):
+def render_post_new(errors=None, status=200):
     return render_template(
         "post_new.html",
         form=request.form,
         selected_instruments=id_list("instrument_ids"),
         selected_genres=id_list("genre_ids"),
-        error=error,
+        errors=errors or {},
         **lookups(),
     ), status
 
@@ -563,37 +578,30 @@ def post_create():
     instrument_ids = id_list("instrument_ids")
     genre_ids = id_list("genre_ids")
 
-    problem = first_problem(
-        None if title else "Please give your post a title.",
-        check_length(title, 200, "Your title is too long. It can be at most 200 characters."),
-        None if description else "Please write a description for your post.",
-        check_length(description, 5000, "Your description is too long. It can be at most 5,000 characters."),
-        check_county(county_id, "Please choose a county for your post."),
-        check_instruments_wanted(instrument_ids),
-        check_genres(genre_ids, required=False),
+    errors = collect_errors(
+        title=check_text(title, 200, "Please give your post a **title**.",
+                         "Your title is **too long**. It can be at most **200 characters**."),
+        description=check_text(description, 5000, "Please write a **description** for your post.",
+                               "Your description is **too long**. It can be at most **5,000 characters**."),
+        county_id=check_county(county_id, "Please choose a **county** for your post."),
+        instrument_ids=check_instruments_wanted(instrument_ids),
+        genre_ids=check_genres(genre_ids, required=False),
     )
-    if problem:
-        return render_post_new(problem, 400)
+    if errors:
+        return render_post_new(errors, 400)
 
     try:
-        post_id = db.create_post(
-            g.user["id"],
-            title,
-            description,
-            county_id,
-            instrument_ids,
-            genre_ids,
-        )
+        post_id = db.create_post(g.user["id"], title, description, county_id, instrument_ids, genre_ids)
     except sqlite3.IntegrityError as exc:
-        return render_post_new(friendly_message(exc), 400)
+        return render_post_new(database_error(exc), 400)
 
-    flash("Your post is live.")
+    flash("Your **post is live**.", "success")
     return redirect(url_for("post_detail", post_id=post_id))
 
 
-def render_post(post, error=None, body="", status=200):
+def render_post(post, errors=None, body="", status=200):
     return render_template(
-        "post.html", post=post, comments=db.list_comments(post["id"]), error=error, body=body
+        "post.html", post=post, comments=db.list_comments(post["id"]), errors=errors or {}, body=body
     ), status
 
 
@@ -613,16 +621,17 @@ def comment_add(post_id):
     if post is None:
         abort(404)
     body = request.form.get("body", "")
-    problem = first_problem(
-        None if body.strip() else "Your comment can't be empty.",
-        check_length(body.strip(), 1500, "Your comment is too long. It can be at most 1,500 characters."),
+    errors = collect_errors(
+        body=check_text(clean(body), 1500, "Your comment **can't be empty**.",
+                        "Your comment is **too long**. It can be at most **1,500 characters**."),
     )
-    if problem:
-        return render_post(post, problem, body, 400)
+    if errors:
+        return render_post(post, errors, body, 400)
     try:
         db.create_comment(post_id, g.user["id"], body.strip())
     except sqlite3.IntegrityError as exc:
-        return render_post(post, friendly_message(exc), body, 400)
+        return render_post(post, database_error(exc), body, 400)
+    flash("Your **comment was added**.", "success")
     return redirect(url_for("post_detail", post_id=post_id))
 
 
@@ -635,7 +644,7 @@ def post_delete(post_id):
     if post["user_id"] != g.user["id"]:
         abort(403)
     db.delete_post(post_id)
-    flash("Your post has been deleted.")
+    flash("Your **post has been deleted**.", "success")
     return redirect(url_for("posts_list"))
 
 

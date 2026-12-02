@@ -493,3 +493,30 @@ Each database rule also got its own message, in case the database itself rejects
 **Prompt:** "[Pasted Git Bash output: `git switch main` → error: Your local changes to the following files would be overwritten by checkout: docs2/DETAILED-bandfinder-prompt-tracker.md, docs2/bandfinder-prompts-tracker.md … Aborting]"
 
 **Answer summary:** The assistant explained that local `main` is old (from before Band Finder) and doesn't have the tracker files, so switching would have wiped the uncommitted changes. It also found an unpushed commit ("Added mermaid ERD file /Screenshots") that isn't in main. It checked that main merges in with no conflicts, and gave new steps: `git switch -c feature/bandfinder-ux-ui` from the current branch, commit the trackers and the week 6 review, then `git pull origin main`. It didn't run the Git commands itself.
+
+## Prompt 58 — Why can't I see week06-ui-review.md on GitHub?
+
+**Prompt:** "On my Github repo I cant see the week6-ui-review.md doc. Ia that because I havent pushed the files yet?"
+
+**Answer summary:** The assistant confirmed it. The file is committed on `feature/bandfinder-ux-ui` (with main merged in), but that branch only exists locally. It gave the commands to commit the tracker updates and run `git push -u origin feature/bandfinder-ux-ui`, and explained that on GitHub the file shows under the feature branch (branch dropdown), not on main, until a pull request is merged.
+
+## Prompt 59 — Tailwind redesign from docs2/UI_spec.md
+
+**Prompt:** "For my Band Finder webpage, rewrite my Flask templates using Tailwind CSS. Mobile-first and responsive. Use semantic HTML5. I have a UI-spec.md file stored in docs2/. Follow and action each point in the specification doc on my Band Finder application. Please let me know if you have any concerns."
+
+**Answer summary:** The assistant asked three questions. The user chose the Tailwind Play CDN, renaming "New post" in the menu to "Forum", and skill levels plus labels as status pills. It then rewrote every template:
+- dark, green-accented music-app style
+- header, nav, main and footer on every page
+- a `<label for>` for every input
+- coloured skill-level pills with text
+- one green primary button per page
+- visible focus outlines
+- one column under 640px, two above
+
+It changed `app.py` so **every** form error is collected and shown in red under its own box, with important words in bold, plus a "Please fix N problems" summary. Routes, form actions and field names were checked to be unchanged. Tests were updated, with 2 new ones (111 pass), and the pages were checked on desktop and mobile in the browser using a copy of the database. Concerns raised: the CDN needs the internet and isn't for production; there are no Cancel or "Are you sure?" buttons yet; `static/style.css` is now unused; browser pop-up checks are off (`novalidate`) so the server shows all errors.
+
+## Prompt 60 — Dark/light mode switch
+
+**Prompt:** "Create a Dark/light mode switch located in teh top right, left of the user name."
+
+**Answer summary:** The assistant added a Light/Dark switch (moon or sun icon plus the word) in the top-right menu, left of the username (left of "Log in" when logged out). It uses Tailwind's class-based dark mode, a few colour settings that swap the greys, white and black between modes, and about 20 lines of plain JavaScript that flips the mode and remembers it in the browser (dark is the default). Links, errors, message boxes, the danger button and the focus outline get darker shades in light mode to keep contrast. The landing banner and profile header stay dark green. All 111 tests pass, and both modes were checked in the browser on a copy of the database. `app.py` and the form fields weren't changed.

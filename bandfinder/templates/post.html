@@ -1,42 +1,65 @@
 {% extends "base.html" %}
-{% from "_macros.html" import author, edited %}
+{% from "_macros.html" import author, edited, field_error, invalid, tag %}
 {% block title %}{{ post.title }}{% endblock %}
 {% block content %}
-<article class="card">
-  <h1>{{ post.title }}</h1>
-  <p class="meta">
-    by {{ author(post.user_id, post.username, post.is_admin) }}
-    · {{ post.county_name }}
-    · {{ post.created_at[:16] }} UTC{{ edited(post.updated_at) }}
-  </p>
-  <p><strong>Looking for:</strong> {{ post.instruments }}</p>
-  {% if post.genres %}<p><strong>Genres:</strong> {{ post.genres }}</p>{% endif %}
-  <p class="bio">{{ post.description }}</p>
+<article class="card" aria-labelledby="page-heading">
+  <header>
+    <h1 id="page-heading" class="break-words text-3xl font-black text-white sm:text-4xl">{{ post.title }}</h1>
+    <p class="mt-2 text-sm text-neutral-400">
+      by {{ author(post.user_id, post.username, post.is_admin) }} · {{ post.county_name }}
+      · <time datetime="{{ post.created_at }}">{{ post.created_at[:16] }} UTC</time>{{ edited(post.updated_at) }}
+    </p>
+  </header>
+
+  <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-wide text-neutral-400">Looking for</p>
+      <p class="mt-1 text-neutral-100">{{ post.instruments }}</p>
+    </div>
+    {% if post.genres %}
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-neutral-400">Genres</p>
+        <p class="mt-1 flex flex-wrap gap-1.5">{% for genre in post.genres.split(', ') %}{{ tag(genre) }} {% endfor %}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <p class="mt-5 whitespace-pre-line text-neutral-100">{{ post.description }}</p>
+
   {% if post.user_id and g.user['id'] == post.user_id %}
-    <form method="post" action="{{ url_for('post_delete', post_id=post.id) }}">
-      <button type="submit" class="danger">Delete post</button>
+    <form method="post" action="{{ url_for('post_delete', post_id=post.id) }}" class="mt-6">
+      <button type="submit" class="btn-danger">Delete post</button>
     </form>
   {% endif %}
 </article>
 
-<h2>Comments</h2>
-{% if comments %}
-  <ul class="list">
-    {% for c in comments %}
-      <li class="card comment">
-        <p class="meta">{{ author(c.user_id, c.username, c.is_admin) }} · {{ c.created_at[:16] }} UTC{{ edited(c.updated_at) }}</p>
-        <p class="bio">{{ c.body }}</p>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No comments yet.</p>
-{% endif %}
+<section class="mt-8" aria-labelledby="comments-heading">
+  <h2 id="comments-heading" class="mb-4 text-xl font-bold text-white">Comments</h2>
+  {% if comments %}
+    <ol class="space-y-3">
+      {% for c in comments %}
+        <li>
+          <article class="card">
+            <p class="text-sm text-neutral-400">{{ author(c.user_id, c.username, c.is_admin) }} · <time datetime="{{ c.created_at }}">{{ c.created_at[:16] }} UTC</time>{{ edited(c.updated_at) }}</p>
+            <p class="mt-2 whitespace-pre-line text-neutral-100">{{ c.body }}</p>
+          </article>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="card text-neutral-300">No comments yet. Be the first to reply.</p>
+  {% endif %}
 
-<form method="post" action="{{ url_for('comment_add', post_id=post.id) }}" class="card form">
-  <label>Add a comment (up to 1,500 characters)
-    <textarea name="body" rows="3" maxlength="1500" required>{{ body }}</textarea>
-  </label>
-  <button type="submit">Comment</button>
-</form>
+  <form method="post" action="{{ url_for('comment_add', post_id=post.id) }}" class="card mt-6 grid grid-cols-1 gap-4" novalidate>
+    <div>
+      <label for="body" class="field-label">Add a comment <span class="font-normal text-neutral-400">(up to 1,500 characters)</span></label>
+      <textarea id="body" name="body" rows="3" maxlength="1500"
+                class="field-input {% if errors.body %}field-invalid{% endif %}"{{ invalid(errors, 'body') }}>{{ body }}</textarea>
+      {{ field_error(errors, 'body') }}
+    </div>
+    <div>
+      <button type="submit" class="btn-primary">Comment</button>
+    </div>
+  </form>
+</section>
 {% endblock %}

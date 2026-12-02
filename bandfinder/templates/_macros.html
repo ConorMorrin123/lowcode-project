@@ -1,23 +1,66 @@
-{# Shows who wrote something: a link to their profile, "(admin)" for admins,
-   or "deleted user" when the account has been deleted. #}
+{# Small reusable pieces shared by the templates. #}
+
+{# Who wrote something: a link to their profile plus an Admin pill, or "deleted user". #}
 {% macro author(user_id, username, is_admin) -%}
   {%- if user_id -%}
-    <a href="{{ url_for('user_profile', user_id=user_id) }}">{{ username }}</a>{% if is_admin %} <span class="admin">(admin)</span>{% endif %}
+    <a class="font-semibold text-white underline-offset-4 hover:underline" href="{{ url_for('user_profile', user_id=user_id) }}">{{ username }}</a>{% if is_admin %} {{ admin_pill() }}{% endif %}
   {%- else -%}
-    <em>deleted user</em>
+    <em class="text-neutral-300">deleted user</em>
   {%- endif -%}
 {%- endmacro %}
 
-{# Shows "(edited)" when something has been changed after it was posted. #}
-{% macro edited(updated_at) -%}
-  {%- if updated_at %} · <span class="meta" title="Edited {{ updated_at[:16] }} UTC">(edited)</span>{% endif -%}
+{# Status pills: always a word as well as a colour. #}
+{% macro skill_pill(level) -%}
+  {%- set colours = {
+      'beginner': 'bg-sky-300 text-sky-950',
+      'intermediate': 'bg-amber-300 text-amber-950',
+      'advanced': 'bg-green-400 text-green-950',
+      'professional': 'bg-fuchsia-300 text-fuchsia-950'} -%}
+  <span class="pill {{ colours.get(level, 'bg-neutral-300 text-neutral-950') }}">{{ level|capitalize }}</span>
 {%- endmacro %}
 
-{# A group of checkboxes, one per row in `items`. #}
+{% macro admin_pill() -%}
+  <span class="pill bg-white text-black">Admin</span>
+{%- endmacro %}
+
+{% macro edited(updated_at) -%}
+  {%- if updated_at %} <span class="pill bg-neutral-700 text-neutral-100" title="Edited {{ updated_at[:16] }} UTC">Edited</span>{% endif -%}
+{%- endmacro %}
+
+{% macro tag(text) -%}
+  <span class="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-neutral-100">{{ text }}</span>
+{%- endmacro %}
+
+{# The red message under a form box. Important words are bold. #}
+{% macro field_error(errors, name) -%}
+  {%- if errors and errors.get(name) -%}
+    <p id="{{ name }}-error" class="field-error">{{ errors.get(name)|bold }}</p>
+  {%- endif -%}
+{%- endmacro %}
+
+{# Extra attributes for a box that has an error, so screen readers announce it. #}
+{% macro invalid(errors, name) -%}
+  {%- if errors and errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif -%}
+{%- endmacro %}
+
+{# A group of checkboxes, each with its own <label for=...>. #}
 {% macro checkboxes(name, items, label_field, selected) -%}
-  <div class="checkbox-grid">
+  <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
     {% for item in items %}
-      <label class="check"><input type="checkbox" name="{{ name }}" value="{{ item.id }}" {% if item.id in selected %}checked{% endif %}> {{ item[label_field] }}</label>
+      <div class="flex items-center gap-2 rounded-md bg-neutral-800 px-3 py-2 hover:bg-neutral-700">
+        <input type="checkbox" id="{{ name }}-{{ item.id }}" name="{{ name }}" value="{{ item.id }}"
+               class="h-4 w-4 accent-green-500" {% if item.id in selected %}checked{% endif %}>
+        <label for="{{ name }}-{{ item.id }}" class="flex-1 cursor-pointer text-sm text-neutral-100">{{ item[label_field] }}</label>
+      </div>
     {% endfor %}
   </div>
+{%- endmacro %}
+
+{# A round profile picture, or the first letter of the username. #}
+{% macro avatar(photo, username, size='h-14 w-14 text-xl') -%}
+  {%- if photo -%}
+    <img class="{{ size }} shrink-0 rounded-full object-cover" src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="Photo of {{ username }}">
+  {%- else -%}
+    <div class="{{ size }} grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-green-500 to-emerald-800 font-black text-[#000]" aria-hidden="true">{{ username[0]|upper }}</div>
+  {%- endif -%}
 {%- endmacro %}

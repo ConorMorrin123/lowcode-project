@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from helpers import make_temp_database
+
 import app as bandfinder
 import db
 

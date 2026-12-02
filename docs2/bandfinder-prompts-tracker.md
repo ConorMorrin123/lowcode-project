@@ -471,3 +471,25 @@ Each database rule also got its own message, in case the database itself rejects
 **Prompt:** "Can track this prompt and answer. Create a Mermaid diagram and store the image in Screenshots/ folder."
 
 **Answer summary:** The assistant made a Mermaid ERD of the current Band Finder database (all 10 tables, their fields and rules), with each relationship labelled with its delete rule (CASCADE, SET NULL or RESTRICT). It saved three files in `docs2/Screenshots/`: `bandfinder-erd.png` (the image), `bandfinder-erd.svg` (a sharp version that can be zoomed) and `bandfinder-erd.mmd` (the Mermaid text, for editing). There's no Mermaid tool installed, so it drew the image in the built-in browser using the Mermaid library from the internet; only the diagram's library was downloaded, and no project data was sent out. The temporary render files were removed afterwards.
+
+(The prompt asking to fix the pull request conflicts was not tracked, because the user asked for it not to be.)
+
+## Prompt 55 — Week 6 UI review file
+
+**Prompt:** "[Screenshot of a table of 10 usability heuristics, each with 'What to check on your app'] Create me a file called week06-ui-review.md in the docs2/ folder. Put the attached table in it with a score section for each. Let me score them against my current webpage."
+
+**Answer summary:** The assistant created `docs2/week06-ui-review.md`. It has the 10 heuristics and their questions copied from the screenshot, a 1–5 scoring guide, and empty columns for the user to fill in: "Score (1–5)", "What I found on my webpage" and "What I will change". It also added a total out of 50 and a "three changes I will make first" list. It didn't score anything, so the user can score their own webpage.
+
+(The prompt asking how to check the current branch in Git Bash was not tracked, because the user asked for it not to be.)
+
+## Prompt 56 — Which branch for the UX/UI work?
+
+**Prompt:** "I want to work on the UX/UI design of my band finder webpage. Should I create a new branch?? work in this branch or just work off the main?"
+
+**Answer summary:** The assistant recommended a new branch. Main should only get finished work through a pull request, and `bandfinder-data-model` is already merged into main (PR #6). It gave the Git Bash steps: `git switch main`, `git pull`, then `git switch -c feature/bandfinder-ux-ui`. It explained that the uncommitted tracker edits and `docs2/week06-ui-review.md` would come along to the new branch, to be committed there first. It didn't run any Git commands itself.
+
+## Prompt 57 — "git switch main" refused
+
+**Prompt:** "[Pasted Git Bash output: `git switch main` → error: Your local changes to the following files would be overwritten by checkout: docs2/DETAILED-bandfinder-prompt-tracker.md, docs2/bandfinder-prompts-tracker.md … Aborting]"
+
+**Answer summary:** The assistant explained that local `main` is old (from before Band Finder) and doesn't have the tracker files, so switching would have wiped the uncommitted changes. It also found an unpushed commit ("Added mermaid ERD file /Screenshots") that isn't in main. It checked that main merges in with no conflicts, and gave new steps: `git switch -c feature/bandfinder-ux-ui` from the current branch, commit the trackers and the week 6 review, then `git pull origin main`. It didn't run the Git commands itself.

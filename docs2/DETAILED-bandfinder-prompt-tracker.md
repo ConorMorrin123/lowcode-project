@@ -2398,3 +2398,168 @@ I added this prompt to both trackers as Prompt 54.
 - **The file names**, `bandfinder-erd.*`.
 - **Saved as PNG, plus an SVG and the `.mmd` source.**
 - **The PNG is drawn at double size** (4740 × 3204 pixels), so it stays readable in a document.
+
+---
+
+(The prompt asking to fix the pull request conflicts was not tracked, because I asked for it not to be.)
+
+---
+
+## Prompt 55 — Week 6 UI review file
+
+### Exact prompt
+
+````text
+[Screenshot: a table with the columns "Heuristic" and "What to check on your app":
+Visibility of system status | Does anything confirm a task was saved?
+Match to the real world | Is the language yours or the database's?
+User control and freedom | Can you cancel out of a form?
+Consistency and standards | Do all buttons look and behave alike?
+Error prevention | Can you submit an empty form?
+Recognition over recall | Do you have to remember ids?
+Flexibility and efficiency | Any shortcut for frequent actions?
+Aesthetic and minimalist design | Is anything on screen not earning its place?
+Recover from errors | Is the error message actionable?
+Help and documentation | Is any needed?]
+
+Create me a file called week06-ui-review.md in the docs2/ folder. Put the attached table in it with a score section for each. Let me score them against my current webpage.
+````
+
+### Exact answer
+
+Done. I created [docs2/week06-ui-review.md](docs2/week06-ui-review.md), ready for you to score.
+
+**What's in it**
+- **A scoring guide** from 1 (not done at all) to 5 (excellent, nothing to fix).
+- **Your table**, with all 10 heuristics and their "What to check on your app" questions copied word for word from your screenshot, plus three empty columns for you:
+  - **Score (1–5)**
+  - **What I found on my webpage**: what you saw when you checked
+  - **What I will change**: your fix, if any
+- **A total** out of 50.
+- **"The three changes I will make first"**, a short list for your top fixes.
+
+I haven't filled in any scores, so they're your own judgement of your webpage. To check each one, run the app (`python app.py` from the `bandfinder` folder, with `.venv` active and `SECRET_KEY` set) and try it at http://127.0.0.1:5000.
+
+I added this prompt to both trackers as Prompt 55.
+
+### Decisions I made that you did not specify
+- **A 1–5 score scale**, with a short meaning for each number.
+- **The extra columns** "What I found on my webpage" and "What I will change", so each score has a reason.
+- **The total out of 50, and the "three changes" list.**
+- **A "Reviewed by / Date" line** at the top, like your week 3 review.
+
+---
+
+(The prompt asking how to check the current branch in Git Bash was not tracked, because I asked for it not to be.)
+
+---
+
+## Prompt 56 — Which branch for the UX/UI work?
+
+### Exact prompt
+
+````text
+I want to work on the UX/UI design of my band finder webpage. Should I create a new branch?? work in this branch or just work off the main?
+````
+
+### Exact answer
+
+**Create a new branch.** Here's why, and how.
+
+**Why not the other two:**
+- **Not on `main`:** main should only get finished, checked work through a pull request. If the UX/UI work goes wrong halfway, main would be broken too.
+- **Not on `bandfinder-data-model`:** that branch's job is done. Its pull request (#6) is **already merged into main**. Starting the new work there would mix two different jobs in one branch, and it's 1 commit behind main.
+
+**A new branch** keeps the design work in one place: easy to review as one pull request, and easy to throw away if you change your mind. It's also the same pattern you've used all along (one branch per job).
+
+**How (Git Bash, from the project folder):**
+
+1. Go to main and get the latest version (with your merged PR #6):
+```bash
+git switch main
+```
+```bash
+git pull
+```
+
+2. Make the new branch from it:
+```bash
+git switch -c feature/bandfinder-ux-ui
+```
+
+3. Check you're on it:
+```bash
+git branch --show-current
+```
+
+**Your uncommitted files come with you.** You have three changes not yet committed: the two trackers and the new `docs2/week06-ui-review.md`. Git carries uncommitted changes across when you switch branches, so they'll end up on the new branch, which suits them, since the week 6 review is the start of the UX/UI work. Commit them there as your first commit.
+
+When the design work is done, push the branch and open a pull request into main, the same as PR #6.
+
+I added this prompt to both trackers as Prompt 56.
+
+### Decisions I made that you did not specify
+- **The branch name `feature/bandfinder-ux-ui`**, following your earlier `feature/...` names. Choose another if you like.
+- **I didn't switch branches or commit anything.** These are just the steps for you to run.
+
+---
+
+## Prompt 57 — "git switch main" refused
+
+### Exact prompt
+
+````text
+$ git switch main
+error: Your local changes to the following files would be overwritten by checkout:
+        docs2/DETAILED-bandfinder-prompt-tracker.md
+        docs2/bandfinder-prompts-tracker.md
+Please commit your changes or stash them before you switch branches.
+Aborting
+(.venv)
+````
+
+### Exact answer
+
+Nothing is broken. Git stopped you to protect your work, and I should have spotted this before giving you those steps, sorry.
+
+**Why it refused:** your **local** `main` is old. It's still at "Added some edits to responsive UX/UI design" (before Band Finder existed), so it doesn't have the two tracker files at all. Switching to it would have wiped your uncommitted changes to them, so Git refused.
+
+I also found one more thing: you have a commit, **"Added mermaid ERD file /Screenshots"**, that's on your branch but **not on GitHub and not in main** yet.
+
+**The easiest fix:** make the new branch from where you are now, so everything comes with you, then bring in the latest main. I checked that main merges in with **no conflicts**.
+
+Run these one at a time from the project folder in Git Bash:
+
+1. Make the new branch here (your uncommitted changes and the ERD commit come with it):
+```bash
+git switch -c feature/bandfinder-ux-ui
+```
+
+2. Commit the trackers and the week 6 review:
+```bash
+git add docs2/bandfinder-prompts-tracker.md docs2/DETAILED-bandfinder-prompt-tracker.md docs2/week06-ui-review.md
+```
+```bash
+git commit -m "Add week 6 UI review and update prompt trackers"
+```
+
+3. Bring in the latest main from GitHub:
+```bash
+git pull origin main
+```
+If an editor opens asking for a merge message, save and close it. In Vim, type `:wq` and press Enter.
+
+4. Check:
+```bash
+git status
+```
+It should say `On branch feature/bandfinder-ux-ui` and "nothing to commit, working tree clean".
+
+You're then ready to start the UX/UI work. Your local `main` will still be old, but that doesn't matter. You'll update it later with `git switch main` then `git pull`, once the working tree is clean.
+
+I added this prompt to both trackers as Prompt 57.
+
+### Decisions I made that you did not specify
+- **Branch from the current branch instead of from main**, so the unpushed ERD commit and your uncommitted files come along safely.
+- **The commit message**, "Add week 6 UI review and update prompt trackers". Change it if you like.
+- **I didn't run any of the Git commands myself.**

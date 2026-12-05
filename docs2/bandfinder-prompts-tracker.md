@@ -520,3 +520,51 @@ It changed `app.py` so **every** form error is collected and shown in red under 
 **Prompt:** "Create a Dark/light mode switch located in teh top right, left of the user name."
 
 **Answer summary:** The assistant added a Light/Dark switch (moon or sun icon plus the word) in the top-right menu, left of the username (left of "Log in" when logged out). It uses Tailwind's class-based dark mode, a few colour settings that swap the greys, white and black between modes, and about 20 lines of plain JavaScript that flips the mode and remembers it in the browser (dark is the default). Links, errors, message boxes, the danger button and the focus outline get darker shades in light mode to keep contrast. The landing banner and profile header stay dark green. All 111 tests pass, and both modes were checked in the browser on a copy of the database. `app.py` and the form fields weren't changed.
+
+## Prompt 61 — Screenshots of the pages before the UI_spec redesign
+
+**Date:** 2026-12-05
+
+**Prompt:** "I forgot to grab screenshots of the pages before I got you to work on the UI_spec. Is it possible to get those screenshots?"
+
+**Answer summary:** Yes. The assistant took the old version of the app from Git (commit `a33bf14`, the last one before the Tailwind redesign) and ran it from a temporary folder on a copy of `bandfinder2.db`, with one sample post and comment added to the copy only. A background browser took 12 screenshots (10 desktop pages and 2 narrow-screen ones), saved in `docs2/Screenshots/before-ui-spec/`. It noted that the old Remove button on Edit profile is an empty red box with no readable text, which is useful for the UI review. The narrow pictures are 500px wide, because a background browser can't go narrower. Nothing is committed.
+
+## Prompt 62 — Screenshots of the pages after the UI_spec redesign
+
+**Date:** 2026-12-05
+
+**Prompt:** "Could you get the same screenshots now for the new updated page after the UI_Spec.md was used."
+
+**Answer summary:** The assistant ran the current app on a copy of `bandfinder2.db` with the same sample post and comment, and took the same 12 screenshots (same names, sizes and john_doe login) into `docs2/Screenshots/after-ui-spec/` to match `before-ui-spec/`. They're in dark mode, the default. It checked several pictures to confirm the Tailwind styling loaded. Nothing is committed.
+
+## Prompt 63 — Irish colour scheme instead of Spotify green and black
+
+**Date:** 2026-12-05
+
+**Prompt:** "Make sure to log these prompts and answers today. I think the green 'Spotify' like colour is a bit too much like Spotify. I think the design of the page with Spotify like buttons, forums etc are ok. I just think the green colour and black (in dark mode) make it look too much like Spotify. Maybe can we make the colour scheme a bit more 'Irish' themed as it is an Irish page. Include this in the UI_spec.md file and things I changed."
+
+**Answer summary:** The assistant kept the layout and changed the colours to the Irish flag. Green is now #169B62, the main action buttons are orange (#FF883E) with dark text, dark mode uses a deep bottle green instead of black, light mode uses a cream page, and a thin green, white and orange stripe runs across the top. It checked dark and light mode in the browser and kept text contrast at 4.5:1 or better. All 111 tests pass. It added a bullet to `docs2/UI_spec.md` and a row to "What I changed after testing" in `docs2/data-model.md`, and added dates to today's tracker entries (61–63). The after-ui-spec screenshots were taken before this change. Nothing is committed.
+
+## Prompt 64 — Retake the after-ui-spec screenshots with the Irish colours
+
+**Date:** 2026-12-05
+
+**Prompt:** "Yes, retake them"
+
+**Answer summary:** The assistant ran the current app on the database copy again and retook all 12 screenshots in `docs2/Screenshots/after-ui-spec/`, replacing the Spotify-green versions. They use the same names, sizes and sample data as `before-ui-spec/`, so the two sets still line up. It checked several of them to confirm the Irish colours show correctly. Nothing is committed.
+
+## Prompt 65 — Enter on a genre checkbox pressed "Create account"
+
+**Date:** 2026-12-05
+
+**Prompt:** "I am working on the accessibility of the page. I am tabbing through the page to see can I completley navigate and create an account through the page without using a mouse. When I get to the choose genre section I cant choose the genre with enter without it clicking 'Create Account'."
+
+**Answer summary:** The assistant explained that browsers tick checkboxes with Space and send the form with Enter. It added a few lines of plain JavaScript to `base.html` so Enter on any checkbox ticks or unticks it instead of sending the form (on Sign up, Edit profile and New post). It tested this with the keyboard on the Sign up page: Enter and Space both tick, Enter unticks, the page isn't sent, and the orange focus outline is visible. All 111 tests pass. Nothing is committed.
+
+## Prompt 66 — Revert Enter on checkboxes, add a Help page with accessibility controls
+
+**Date:** 2026-12-05
+
+**Prompt:** "OK I was not aware of Space being an option. Revert to the method before. Keep enter for submitting the whole page. Maybe add a new page in the Nav bar called 'Help' On that page have a accessibility section that describes and explains the controls for accessibility. Record this in the things I changed after."
+
+**Answer summary:** The assistant removed the Enter-ticks-checkbox script, so Space ticks and Enter sends the form again. It added a `/help` route and `help.html`, with a Help link in the navigation bar for everyone, logged in or not. The page's Accessibility section has a keyboard controls table (Tab, Shift+Tab, Space, Enter, arrow keys, Esc) and notes on the skip link, error messages, pills, Light/Dark mode and screen readers. It added one test (112 pass), checked the page in dark and light mode, and added a row to "What I changed after testing" in `docs2/data-model.md`. Nothing is committed.

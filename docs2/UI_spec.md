@@ -15,3 +15,4 @@ attributes and form field name attributes exactly as they are.**
 - One visually distinct primary action per screen
 - Visible focus on every interactive element
 - Body text contrast at least 4.5:1
+- Irish colour scheme instead of the Spotify green and black. Keep the Spotify-like layout (rounded buttons, cards, forum), but the bright green and black (in dark mode) made it look too much like Spotify. As it is an Irish page, use the colours of the Irish flag: green (#169B62) as the main colour, white, and orange (#FF883E) for the main action button and highlights. Dark mode uses a deep bottle green instead of pure black, and light mode uses a soft cream page with white cards. A thin green, white and orange stripe runs across the top of every page.

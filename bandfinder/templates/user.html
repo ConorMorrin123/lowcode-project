@@ -3,10 +3,10 @@
 {% block title %}{{ profile.username }}{% endblock %}
 {% block content %}
 <article aria-labelledby="page-heading">
-  <header class="flex flex-col gap-6 rounded-2xl bg-gradient-to-b from-emerald-800 to-emerald-950 p-6 sm:flex-row sm:items-end sm:p-8">
+  <header class="flex flex-col gap-6 rounded-2xl bg-gradient-to-b from-green-800 to-green-950 p-6 sm:flex-row sm:items-end sm:p-8">
     {{ avatar(profile.photo, profile.username, 'h-32 w-32 text-5xl shadow-2xl') }}
     <div class="min-w-0 flex-1">
-      <p class="text-xs font-bold uppercase tracking-widest text-green-200">Musician</p>
+      <p class="text-xs font-bold uppercase tracking-widest text-orange-300">Musician</p>
       <h1 id="page-heading" class="break-words text-4xl font-black text-[#fff] sm:text-5xl">{{ profile.username }}{% if profile.is_admin %} {{ admin_pill() }}{% endif %}</h1>
       <p class="mt-2 text-[#e5e5e5]">
         {{ profile.county_name }} · {{ profile.age_range }}{% if profile.years_playing is not none %} · Playing for {{ profile.years_playing }} year{{ '' if profile.years_playing == 1 else 's' }}{% endif %}

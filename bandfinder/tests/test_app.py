@@ -69,6 +69,14 @@ class RegisterAndLoginTests(AppTestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
 
+    def test_help_page_explains_keyboard_controls(self):
+        response = self.client.get("/help")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Accessibility", response.data)
+        self.assertIn(b"Space", response.data)
+        # The Help link is in the menu for visitors too.
+        self.assertIn(b'href="/help"', self.client.get("/").data)
+
     def test_register_saves_user_instrument_and_genres(self):
         response = self.register(genres=[self.rock, self.jazz])
         self.assertTrue(response.headers["Location"].endswith("/profile/edit"))

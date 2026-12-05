@@ -61,6 +61,6 @@
   {%- if photo -%}
     <img class="{{ size }} shrink-0 rounded-full object-cover" src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="Photo of {{ username }}">
   {%- else -%}
-    <div class="{{ size }} grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-green-500 to-emerald-800 font-black text-[#000]" aria-hidden="true">{{ username[0]|upper }}</div>
+    <div class="{{ size }} grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-green-600 to-green-800 font-black text-[#fff]" aria-hidden="true">{{ username[0]|upper }}</div>
   {%- endif -%}
 {%- endmacro %}

@@ -2713,3 +2713,289 @@ I added this prompt to both trackers as Prompt 60.
 - **The exact light-mode colours:** light grey page, white cards, and dark green or dark red for links and errors.
 - **The landing banner and profile header stay dark green in both modes.**
 - **A small piece of plain JavaScript**, since a switch can't work without it. It isn't a JavaScript framework.
+
+---
+
+## Prompt 61 — Screenshots of the pages before the UI_spec redesign
+
+**Date:** 2026-12-05
+
+_(The prompt about switching back to main was not tracked, as asked.)_
+
+### Exact prompt
+
+````text
+I forgot to grab screenshots of the pages before I got you to work on the UI_spec. Is it possible to get those screenshots?
+````
+
+### Exact answer
+
+Yes, and they're done. Git still had the old version of your pages, so I rebuilt the site exactly as it looked **before the UI_spec redesign** and took screenshots of it.
+
+**Where they are:** [docs2/Screenshots/before-ui-spec/](docs2/Screenshots/before-ui-spec/), 12 PNG files:
+
+| File | Page |
+|---|---|
+| `01-landing.png` | Home page (logged out) |
+| `02-register.png` | Sign up |
+| `03-login.png` | Log in |
+| `04-posts.png` | Posts list with filters |
+| `05-post-detail.png` | One post with a comment |
+| `06-new-post.png` | New post form |
+| `07-musicians.png` | Musicians search |
+| `08-profile.png` | john_doe's profile |
+| `09-edit-profile.png` | Edit profile |
+| `10-not-found.png` | 404 page |
+| `11-landing-narrow.png` | Home page on a narrow screen |
+| `12-posts-narrow.png` | Posts on a narrow screen |
+
+**How I did it**
+- I took the app from your commit `a33bf14`, the last one before the Tailwind commit, and ran it from a temporary folder, so your project files weren't touched.
+- It ran on a **copy** of `bandfinder2.db`. Your real database wasn't changed.
+- Your database had no posts, so I added **one sample post and comment to the copy only** ("Drummer wanted for indie rock band"). That way the post pages aren't empty.
+- The logged-in pages are shown as **john_doe**.
+- A browser running in the background with no window took the pictures, and I looked over a few to check they're right.
+
+**Worth knowing for your UI review:** on the old Edit profile page, the instrument's **Remove button is an empty red box** with no readable text. That's a real problem the redesign fixed, so it's a good "before" example.
+
+**Small limits**
+- The "narrow" pictures are 500px wide, not phone width (about 390px). A background browser can't draw a window narrower than about 500px, so a true phone-sized picture would have cut off the right side of the page.
+- The screenshots show the old page design and also the old error-message style, because the specific error messages were added in the same batch of changes.
+
+The pictures aren't committed yet. When you're ready:
+```powershell
+git add docs2/Screenshots/before-ui-spec
+```
+```powershell
+git commit -m "Add screenshots of pages before UI_spec redesign"
+```
+
+I added this prompt to both trackers as Prompt 61.
+
+### Decisions I made that you did not specify
+- **The folder name** `docs2/Screenshots/before-ui-spec/` and the numbered file names.
+- **Which pages to capture:** all 10 page types, plus 2 narrow-screen ones.
+- **Using commit `a33bf14`** as the "before" version.
+- **Adding a sample post and comment** to the database copy, and showing the logged-in pages as john_doe.
+- **Window sizes:** 1280px wide for desktop and 500px for narrow.
+
+---
+
+## Prompt 62 — Screenshots of the pages after the UI_spec redesign
+
+**Date:** 2026-12-05
+
+### Exact prompt
+
+````text
+Could you get the same screenshots now for the new updated page after the UI_Spec.md was used.
+````
+
+### Exact answer
+
+Done. I took the same 12 screenshots of the **new design** (after the UI_spec redesign and the dark/light switch). They use the same page names, window sizes and sample data as the "before" set, so you can put them side by side.
+
+**Where they are:** [docs2/Screenshots/after-ui-spec/](docs2/Screenshots/after-ui-spec/)
+
+| Before | After |
+|---|---|
+| `before-ui-spec/01-landing.png` | `after-ui-spec/01-landing.png` |
+| `before-ui-spec/02-register.png` | `after-ui-spec/02-register.png` |
+| ... | ... |
+| `before-ui-spec/12-posts-narrow.png` | `after-ui-spec/12-posts-narrow.png` |
+
+All 12 file names match between the two folders: 01-landing, 02-register, 03-login, 04-posts, 05-post-detail, 06-new-post, 07-musicians, 08-profile, 09-edit-profile, 10-not-found, 11-landing-narrow and 12-posts-narrow.
+
+**How I did it**
+- I ran your current app on a **copy** of `bandfinder2.db`, with the same sample post and comment as last time. Your real database wasn't changed.
+- The logged-in pages are shown as **john_doe** again.
+- I checked several of the pictures. The Tailwind styling loaded properly, and you can see the **Dark** switch, the **Forum** link, the coloured skill pill and the Remove button, which is now readable.
+
+**Small notes**
+- They're all in **dark mode**, because that's the default.
+- Like the "before" set, the narrow ones are 500px wide, and long pages are cut off at the bottom of the window, at the same sizes as before so they line up.
+- The new design needs the internet to load Tailwind, and the screenshots were taken while online.
+
+Not committed yet. When you're ready:
+```powershell
+git add docs2/Screenshots/after-ui-spec
+```
+```powershell
+git commit -m "Add screenshots of pages after UI_spec redesign"
+```
+
+I added this prompt to both trackers as Prompt 62.
+
+### Decisions I made that you did not specify
+- **The folder name** `docs2/Screenshots/after-ui-spec/`, with the same file names as the "before" folder.
+- **Dark mode only**, since it's the default.
+- **The same sample post, user and window sizes** as the "before" set, so the two sets compare fairly.
+
+---
+
+## Prompt 63 — Irish colour scheme instead of Spotify green and black
+
+**Date:** 2026-12-05
+
+### Exact prompt
+
+````text
+Make sure to log these prompts and answers today. 
+
+I think the green 'Spotify' like colour is a bit too much like Spotify. I think the design of the page with Spotify like buttons, forums etc are ok. I just think the green colour and black (in dark mode) make it look too much like Spotify. Maybe can we make the colour scheme a bit more 'Irish' themed as it is an Irish page.
+
+Include this in the UI_spec.md file and things I changed.
+````
+
+### Exact answer
+
+Done. Band Finder now uses an **Irish colour scheme**, taken from the Irish flag. The Spotify-like layout (rounded buttons, cards, forum) is the same. Only the colours changed.
+
+**What it looks like now**
+- **Green:** the bright Spotify green is now the **green of the Irish flag** (#169B62), a deeper, bluer green. The banner, profile header, logo, links and "Saved" messages use it.
+- **Orange:** the main button on each page ("Create a profile", "New post", "Save profile", "Comment" and so on) is now **Irish orange** (#FF883E) with dark text. It stands out clearly from the green, so there's still one obvious main action per screen.
+- **No more black:** dark mode now uses a **deep bottle green** instead of pure black. This was the biggest part of the "Spotify look".
+- **Light mode** uses a soft **cream** page with white cards and dark green-grey text, instead of plain grey.
+- **A tricolour stripe:** a thin **green, white and orange** line runs across the top of every page.
+- The "For musicians in Ireland" and "Musician" labels are orange, and the keyboard focus outline is orange in dark mode so it's easy to see on green.
+
+**Checked**
+- I looked at the home page, posts, a post, and the profile page in **both dark and light mode**.
+- Text still meets the **4.5:1 contrast** rule: dark text on the orange buttons, and white text on the green banners.
+- All **111 tests pass**.
+
+**Files changed**
+- [bandfinder/templates/base.html](bandfinder/templates/base.html): the colour settings (green, orange, and the dark and light backgrounds), the orange main button, the tricolour stripe and the logo.
+- `landing.html`, `user.html`, `_macros.html` and `error.html`: small colour swaps (banner, header, avatar letter, 404 number).
+- [docs2/UI_spec.md](docs2/UI_spec.md): a new bullet for the Irish colour scheme, with your reason.
+- [docs2/data-model.md](docs2/data-model.md): a new row in **"What I changed after testing"**, dated 2026-12-05, with your reason in your own words.
+
+Not changed: `app.py`, the routes, the database and all form field names.
+
+**Logging:** this is Prompt 63 in both trackers. I also added **"Date: 2026-12-05"** to today's entries (Prompts 61, 62 and 63) in both files.
+
+**Note:** the screenshots in `docs2/Screenshots/after-ui-spec/` were taken before this change, so they still show the Spotify green.
+
+### Decisions I made that you did not specify
+- **The exact colours:** Irish flag green #169B62 and orange #FF883E, plus the bottle-green dark background and the cream light background.
+- **The main buttons are orange, not green.** A green button got lost on the green banner.
+- **Adding the tricolour stripe** at the top of the page. In light mode the white part of the stripe blends into the white header.
+- **The focus outline is orange in dark mode.** It stays dark green in light mode.
+- **The skill pill colours (blue, yellow, green, pink) were kept.** They show skill level, not the brand colour.
+- **Adding dates** to today's tracker entries, because I read "log these today" as wanting them dated.
+
+---
+
+## Prompt 64 — Retake the after-ui-spec screenshots with the Irish colours
+
+**Date:** 2026-12-05
+
+### Exact prompt
+
+````text
+Yes, retake them
+````
+
+### Exact answer
+
+Done. I retook all 12 screenshots in [docs2/Screenshots/after-ui-spec/](docs2/Screenshots/after-ui-spec/), so they now show the **Irish colour scheme**: flag green, the orange main buttons, bottle green instead of black, and the tricolour stripe at the top.
+
+- They have the same file names, sizes, sample post and john_doe login as before, so they still line up with `before-ui-spec/`.
+- The new pictures replaced the old ones, so the Spotify-green versions are gone from that folder. They're still in Git if you committed them earlier.
+- I checked several of them (sign up, edit profile, the narrow home page) and the new colours show correctly.
+- They're in dark mode, the default.
+- I ran it on a copy of the database again, so your real `bandfinder2.db` wasn't changed.
+
+Not committed yet. When you're ready:
+```powershell
+git add docs2/Screenshots/after-ui-spec
+```
+
+I added this prompt to both trackers as Prompt 64, dated 2026-12-05.
+
+### Decisions I made that you did not specify
+- **Replaced the old after-ui-spec pictures** instead of keeping the Spotify-green set in a separate folder.
+
+---
+
+## Prompt 65 — Enter on a genre checkbox pressed "Create account"
+
+**Date:** 2026-12-05
+
+### Exact prompt
+
+````text
+I am working on the accessibility of the page. I am tabbing through the page to see can I completley navigate and create an account through the page without using a mouse. When I get to the choose genre section I cant choose the genre with enter without it clicking 'Create Account'.
+````
+
+### Exact answer
+
+Good catch. This is how plain HTML checkboxes behave in every browser: **Space** ticks a checkbox, and **Enter** sends the whole form, which pressed "Create account" for you. Many keyboard users expect Enter to work too, so I've fixed it.
+
+**What I changed**
+- **Pressing Enter on a checkbox now ticks or unticks it**, the same as Space, and **no longer sends the form**.
+- **Space still works**, and Enter on any other field or on the "Create account" button works as before.
+- The fix is a few lines of plain JavaScript in [bandfinder/templates/base.html](bandfinder/templates/base.html), so it works on **every page with checkboxes**: Sign up (genres), Edit profile (genres) and New post (instruments wanted and genres).
+
+**Checked with the keyboard on the Sign up page** (on a copy of the database)
+- I tabbed to "Alternative" and pressed **Enter**: it ticked, and the page stayed on Sign up with no form sent.
+- I tabbed to "Blues" and pressed **Enter**, then to "Classical" and pressed **Space**: all three ticked.
+- I pressed **Enter** on "Classical" again and it **unticked**.
+- The focused checkbox has a clear **orange outline**, so you can see where you are.
+- All **111 tests pass**.
+
+**Tip for your accessibility testing:** inside the form, **Tab** moves forward, **Shift+Tab** moves back, **Space or Enter** ticks a checkbox, and the **arrow keys** change a dropdown (County, Age range and so on). When you get to "Create account", press Enter to send.
+
+Not changed: `app.py`, the routes, the database and all form field names. Nothing is committed.
+
+I added this prompt to both trackers as Prompt 65, dated 2026-12-05.
+
+### Decisions I made that you did not specify
+- **Enter ticks or unticks the box** (like Space), rather than jumping to the next box.
+- **It applies to every checkbox on the site**, not only the Sign up genres.
+- **I didn't add it to `UI_spec.md` or "What I changed after testing".** Tell me if you'd like it recorded there too.
+
+---
+
+## Prompt 66 — Revert Enter on checkboxes, add a Help page with accessibility controls
+
+**Date:** 2026-12-05
+
+### Exact prompt
+
+````text
+OK I was not aware of Space being an option. Revert to the method before. Keep enter for submitting the whole page. Maybe add a new page in the Nav bar called 'Help' On that page have a accessibility section that describes and explains the controls for accessibility. 
+
+Record this in the things I changed after.
+````
+
+### Exact answer
+
+Done. Enter is back to sending the whole form, and there's a new **Help** page in the menu with an **Accessibility** section.
+
+**1. Reverted**
+- I removed the script that made Enter tick a checkbox. Checkboxes work as in every browser again: **Space** ticks or unticks, **Enter** sends the form.
+
+**2. New Help page** ([bandfinder/templates/help.html](bandfinder/templates/help.html), at `/help`)
+- **"Help" is in the navigation bar**, left of the Light/Dark switch. It shows **whether you're logged in or not**, so people can read it before signing up.
+- The **Accessibility** section has:
+  - A **keyboard controls table**: Tab, Shift+Tab, **Space** (tick a box), **Enter** (open a link, press a button or send the whole form, with a note to use Space for tick boxes), the arrow keys (drop-down lists) and Esc. The keys are shown as small key caps.
+  - **Other help:** the "Skip to main content" link, how mistakes are shown in red under each box, pills always having words as well as colours, the Light/Dark switch, and screen reader support.
+- I checked it in the browser in **dark and light mode**.
+
+**3. Tests**
+- New test: `/help` opens (200), explains Space, and the Help link is in the menu for visitors.
+- All **112 tests pass** (111 before, plus the new one).
+
+**4. Recorded**
+- A new row in **"What I changed after testing"** in [docs2/data-model.md](docs2/data-model.md), dated 2026-12-05, with your reason in your own words.
+- This prompt is Prompt 66 in both trackers.
+
+**Files changed:** `app.py` (one new route, `/help`), `base.html` (Help link, key-cap style, removed the Enter script), the new `help.html`, and `tests/test_app.py`. The database and form field names weren't changed. Nothing is committed.
+
+### Decisions I made that you did not specify
+- **The page address `/help`**, and the route name `help_page`.
+- **Help is shown to everyone**, logged in or not, placed just left of the Light/Dark switch.
+- **The content of the Help page:** the keys listed, the "Other help" points, and the wording ("tick box" rather than "checkbox", to keep it plain).
+- **The keys look like small key caps** (a style for `<kbd>`).
+- **The test I added** for the Help page.

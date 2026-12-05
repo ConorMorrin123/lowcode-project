@@ -278,6 +278,12 @@ def index():
     return render_template("landing.html")
 
 
+@app.route("/help")
+def help_page():
+    """Help page, open to everyone, including how to use the site with only a keyboard."""
+    return render_template("help.html")
+
+
 def render_register(errors=None, status=200):
     return render_template(
         "register.html",

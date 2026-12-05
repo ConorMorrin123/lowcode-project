@@ -13,7 +13,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* The neutral greys, white and black come from the variables below, so they swap between
-       dark and light mode on their own. Fixed colours (green, red, the pills) stay the same. */
+       dark and light mode on their own. Fixed colours (green, orange, red, the pills) stay the same.
+       Irish colour scheme: "green" is the green of the Irish flag (#169B62 is green-500) and
+       "orange" is the flag's orange (#FF883E is orange-400), instead of Tailwind's bright green. */
     const shade = (name) => "rgb(var(--" + name + ") / <alpha-value>)";
     tailwind.config = {
       darkMode: "class",
@@ -22,33 +24,38 @@
         neutral: { 50: shade("n50"), 100: shade("n100"), 200: shade("n200"), 300: shade("n300"),
                    400: shade("n400"), 500: shade("n500"), 600: shade("n600"), 700: shade("n700"),
                    800: shade("n800"), 900: shade("n900"), 950: shade("n950") },
+        green: { 50: "#ecf8f2", 100: "#d0eedf", 200: "#a3dcc0", 300: "#6cc49b", 400: "#3aad78",
+                 500: "#169b62", 600: "#127f50", 700: "#0f6842", 800: "#0d5436", 900: "#0b432c", 950: "#06261a" },
+        orange: { 200: "#ffd9bf", 300: "#ffb27f", 400: "#ff883e", 500: "#f2701f", 900: "#5c2606", 950: "#2b1203" },
       } } },
     };
   </script>
   <style>
-    /* Light mode (red, green, blue numbers). */
+    /* Light mode (red, green, blue numbers): a soft cream page with white cards and dark green-grey text. */
     :root {
-      --white: 10 10 10; --black: 255 255 255;
-      --n50: 10 10 10; --n100: 23 23 23; --n200: 38 38 38; --n300: 64 64 64; --n400: 82 82 82;
-      --n500: 115 115 115; --n600: 196 196 196; --n700: 229 229 229; --n800: 243 243 243;
-      --n900: 255 255 255; --n950: 244 244 245;
+      --white: 12 30 22; --black: 255 255 255;
+      --n50: 12 30 22; --n100: 22 42 32; --n200: 36 58 47; --n300: 55 78 66; --n400: 72 94 83;
+      --n500: 110 128 119; --n600: 190 202 196; --n700: 222 230 226; --n800: 238 243 240;
+      --n900: 255 255 255; --n950: 246 244 236;
     }
-    /* Dark mode: Tailwind's normal values. */
+    /* Dark mode: deep "bottle green" greys instead of pure black. */
     :root.dark {
-      --white: 255 255 255; --black: 0 0 0;
-      --n50: 250 250 250; --n100: 245 245 245; --n200: 229 229 229; --n300: 212 212 212; --n400: 163 163 163;
-      --n500: 115 115 115; --n600: 82 82 82; --n700: 64 64 64; --n800: 38 38 38;
-      --n900: 23 23 23; --n950: 10 10 10;
+      --white: 255 255 255; --black: 6 20 14;
+      --n50: 248 250 249; --n100: 238 244 241; --n200: 220 230 225; --n300: 200 214 207; --n400: 152 172 162;
+      --n500: 108 128 118; --n600: 70 92 81; --n700: 48 68 58; --n800: 30 48 40;
+      --n900: 19 36 29; --n950: 10 25 18;
     }
   </style>
   <style type="text/tailwindcss">
     /* Visible focus on every interactive element (links, buttons, inputs, selects, checkboxes). */
     @layer base {
-      :focus-visible { @apply outline outline-2 outline-offset-2 outline-green-700 dark:outline-green-400; }
+      :focus-visible { @apply outline outline-2 outline-offset-2 outline-green-700 dark:outline-orange-400; }
+      /* Keyboard keys on the Help page look like small key caps. */
+      kbd { @apply rounded border border-neutral-500 bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-white; }
     }
     /* Shared building blocks, so every button, box and pill looks and behaves the same. */
     @layer components {
-      .btn-primary   { @apply inline-flex items-center justify-center gap-2 rounded-full bg-green-500 px-6 py-3 text-base font-bold text-[#000] transition hover:scale-[1.03] hover:bg-green-400; }
+      .btn-primary   { @apply inline-flex items-center justify-center gap-2 rounded-full bg-orange-400 px-6 py-3 text-base font-bold text-orange-950 transition hover:scale-[1.03] hover:bg-orange-300; }
       .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-500 px-5 py-2.5 font-semibold text-white transition hover:border-white hover:bg-white/5; }
       .btn-danger    { @apply inline-flex items-center justify-center gap-2 rounded-full border border-red-600 px-5 py-2.5 font-semibold text-red-700 transition hover:bg-red-500/10 dark:border-red-400 dark:text-red-300; }
       .card          { @apply rounded-xl bg-neutral-900 p-5 ring-1 ring-white/5; }
@@ -73,9 +80,11 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to main content</a>
 
   <header class="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur">
+    {# A thin green, white and orange stripe, like the Irish tricolour. #}
+    <div class="flex h-1" aria-hidden="true"><span class="flex-1 bg-green-500"></span><span class="flex-1 bg-[#fff]"></span><span class="flex-1 bg-orange-400"></span></div>
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
       <a href="{{ url_for('index') }}" class="flex items-center gap-2 text-xl font-black tracking-tight text-white">
-        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-8 w-8 rounded-full bg-green-500 p-1.5 text-[#000]" fill="currentColor"><path d="M9 18V5l12-2v13a3 3 0 1 1-2-2.83V7.2l-8 1.33V18a3 3 0 1 1-2-2.83Z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-8 w-8 rounded-full bg-green-600 p-1.5 text-[#fff]" fill="currentColor"><path d="M9 18V5l12-2v13a3 3 0 1 1-2-2.83V7.2l-8 1.33V18a3 3 0 1 1-2-2.83Z"/></svg>
         Band Finder
       </a>
       <nav aria-label="Main">
@@ -84,6 +93,7 @@
             <li><a class="nav-link" href="{{ url_for('posts_list') }}">Posts</a></li>
             <li><a class="nav-link" href="{{ url_for('musicians') }}">Musicians</a></li>
             <li><a class="nav-link" href="{{ url_for('post_new') }}">Forum</a></li>
+            <li><a class="nav-link" href="{{ url_for('help_page') }}">Help</a></li>
             <li>{{ theme_switch() }}</li>
             <li>
               <a class="nav-link" href="{{ url_for('user_profile', user_id=g.user['id']) }}">{{ g.user['username'] }}{% if g.user['is_admin'] %} (admin){% endif %}</a>
@@ -94,6 +104,7 @@
               </form>
             </li>
           {% else %}
+            <li><a class="nav-link" href="{{ url_for('help_page') }}">Help</a></li>
             <li>{{ theme_switch() }}</li>
             <li><a class="nav-link" href="{{ url_for('login') }}">Log in</a></li>
             <li><a class="nav-link" href="{{ url_for('register') }}">Sign up</a></li>
